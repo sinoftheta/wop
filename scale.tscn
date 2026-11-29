@@ -22,16 +22,18 @@ position = Vector2(-48, 0)
 [node name="Plate" type="Sprite2D" parent="LeftPlate" unique_id=692890847]
 texture = ExtResource("2_03o5o")
 
-[node name="ItemZone2" parent="LeftPlate" unique_id=94125365 instance=ExtResource("4_th1oe")]
-position = Vector2(-26, 0)
+[node name="Zones" type="Node2D" parent="LeftPlate" unique_id=1934912558]
+
+[node name="ItemZone2" parent="LeftPlate/Zones" unique_id=94125365 instance=ExtResource("4_th1oe")]
+position = Vector2(-26, -12)
 column_number = 2
 
-[node name="ItemZone1" parent="LeftPlate" unique_id=611167684 instance=ExtResource("4_th1oe")]
-position = Vector2(26, 0)
+[node name="ItemZone1" parent="LeftPlate/Zones" unique_id=611167684 instance=ExtResource("4_th1oe")]
+position = Vector2(26, -12)
 column_number = 1
 
-[node name="ItemZone0" parent="LeftPlate" unique_id=1168490987 instance=ExtResource("4_th1oe")]
-position = Vector2(0, 6)
+[node name="ItemZone0" parent="LeftPlate/Zones" unique_id=1168490987 instance=ExtResource("4_th1oe")]
+position = Vector2(0, 2)
 
 [node name="RightPlate" type="Node2D" parent="." unique_id=1757953848]
 unique_name_in_owner = true
@@ -40,18 +42,20 @@ position = Vector2(49, 0)
 [node name="Plate" type="Sprite2D" parent="RightPlate" unique_id=333862131]
 texture = ExtResource("2_03o5o")
 
-[node name="ItemZone2" parent="RightPlate" unique_id=1840019469 instance=ExtResource("4_th1oe")]
-position = Vector2(-26, 0)
+[node name="Zones" type="Node2D" parent="RightPlate" unique_id=1129704402]
+
+[node name="ItemZone2" parent="RightPlate/Zones" unique_id=1840019469 instance=ExtResource("4_th1oe")]
+position = Vector2(-26, -12)
 side = 1
 column_number = 2
 
-[node name="ItemZone1" parent="RightPlate" unique_id=1918185082 instance=ExtResource("4_th1oe")]
-position = Vector2(26, 0)
+[node name="ItemZone1" parent="RightPlate/Zones" unique_id=1918185082 instance=ExtResource("4_th1oe")]
+position = Vector2(26, -12)
 side = 1
 column_number = 1
 
-[node name="ItemZone0" parent="RightPlate" unique_id=201198833 instance=ExtResource("4_th1oe")]
-position = Vector2(0, 6)
+[node name="ItemZone0" parent="RightPlate/Zones" unique_id=201198833 instance=ExtResource("4_th1oe")]
+position = Vector2(0, 2)
 side = 1
 
 [node name="Bar" type="Sprite2D" parent="." unique_id=1026868260]
@@ -65,3 +69,4 @@ offset = Vector2(-101.5, -3)
 [node name="SOD" type="Node" parent="." unique_id=314017106]
 unique_name_in_owner = true
 script = ExtResource("5_1i3r7")
+f = 5.0

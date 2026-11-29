@@ -74,7 +74,7 @@ length = 300.0
 [node name="Card12" parent="HandCardZone" unique_id=152522769 instance=ExtResource("1_ig7tw")]
 
 [node name="ScalePlateL" parent="." unique_id=1880027680 instance=ExtResource("4_lquwl")]
-position = Vector2(-72, -18)
+position = Vector2(-75, -18)
 
 [node name="ScalePlateR" parent="." unique_id=1528707431 instance=ExtResource("4_lquwl")]
 position = Vector2(75, -18)
@@ -94,7 +94,28 @@ text = "Balance:
 horizontal_alignment = 1
 script = ExtResource("6_7mycd")
 
+[node name="LeftWeight" type="Label" parent="." unique_id=1845796023]
+offset_left = 163.0
+offset_top = -104.0
+offset_right = 220.0
+offset_bottom = -55.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "L Plate:
+1"
+horizontal_alignment = 1
+
+[node name="RightWeight" type="Label" parent="." unique_id=1289567428]
+offset_left = 252.0
+offset_top = -103.0
+offset_right = 310.0
+offset_bottom = -54.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "R Plate:
+2"
+horizontal_alignment = 1
+
 [node name="TTLayer" type="CanvasLayer" parent="." unique_id=506152688]
+visible = false
 follow_viewport_enabled = true
 
 [node name="Tooltip" parent="TTLayer" unique_id=1856955126 instance=ExtResource("7_272bh")]

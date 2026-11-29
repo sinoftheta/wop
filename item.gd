@@ -22,11 +22,12 @@ var hovered:bool:
 
 func _ready() -> void:
 	SignalBus.hovered_area_updated.connect(_on_hovered_area_updated)
+	%Sprite.frame = randi_range(1,7)
 
 func _on_hovered_area_updated(area:Area2D) -> void:
 	hovered = %Area2D == area
 
-const ITEM_HEIGHT:float = 16#3.0
+const ITEM_HEIGHT:float = 20#16#3.0
 func _process(_delta: float) -> void:
 	position = Vector2(
 		0, ## TODO: random (or wandering?) x offset based on index

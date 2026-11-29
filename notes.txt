@@ -86,3 +86,17 @@ happens in reaction to something -> item effect
 jokers aka relics -> more meta effects, like shop traversal, powerful item effects. You don't have to overthink this, they're just the same class as item effects, just will have more influence/synergies over the build. you also don't NEED them... could be cool though
 
 the scale is a "beam balance"
+
+ice cream: -1 weight when you weigh an option
+meditate: your next option will have -1 weight
+distraction: your next option will have +2 weight
+dragon: earn $1 for each option on the same plate
+magnet: draw a card
+bowling ball: earn x2 points if you cash out with 10 options on the scale
+running shoes: draw two cards when weighed on an empty plate
+
+
+
+
+all weight changes are simultanious when you place an item
+weight changes can be triggered on redraws

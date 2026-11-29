@@ -139,6 +139,7 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	SignalBus.balance_changed.emit(
 		balance
 	)
+	SignalBus.item_placed.emit(side)
 	
 	card.get_parent().remove_child(card)
 	card.queue_free()

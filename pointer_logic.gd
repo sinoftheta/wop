@@ -31,10 +31,20 @@ func _ready() -> void:
 	parameters.canvas_instance_id = 0 ## 0 is the default canvas layer
 	#parameters.canvas_instance_id = %CanvasLayer.get_instance_id() ## holy fucking shit
 	
-	
+	SignalBus.item_placed.connect(_on_item_placed)
+
+var item_ignore_timer:int = 0
+func _on_item_placed(side:Constants.Side) -> void:
+	item_ignore_timer = 35
+
 func _physics_process(delta:float) -> void:
+	
+	## dec the item ignore timer
+	item_ignore_timer = maxi(item_ignore_timer - 1, 0)
+	
 	parameters.position = get_global_mouse_position()
 	current_gamefield_collisions = space.intersect_point(parameters)
+	
 	
 	var card_areas:Array[CardArea]
 	var item_areas:Array[ItemArea]
@@ -48,6 +58,7 @@ func _physics_process(delta:float) -> void:
 		if collision_result.collider is CardArea:
 			card_areas.push_back(collision_result.collider as CardArea)
 		elif collision_result.collider is ItemArea:
+			
 			item_areas.push_back(collision_result.collider as ItemArea)
 		else:
 			other_areas.push_back(collision_result.collider as Area2D)
@@ -59,6 +70,9 @@ func _physics_process(delta:float) -> void:
 	item_areas.sort_custom(func (a:ItemArea, b:ItemArea) -> bool:
 		return a.item.z_index + a.item.get_index() > b.item.z_index + b.item.get_index()
 	)
+	
+	if item_ignore_timer > 0:
+		item_areas.clear()
 	
 	## NOTE:
 	## we can either be hovering a card (cards can overlap),
@@ -102,4 +116,6 @@ func _physics_process(delta:float) -> void:
 					
 					GameState.input_play_card(GameState.card_choosing_side, (hovered_area as ScalePlateArea).side)
 					GameState.card_choosing_side = null
+	
+
 			
