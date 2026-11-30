@@ -2,6 +2,10 @@ class_name Card
 extends Node2D
 
 ## game logical state
+var energy_cost:int:
+	set(val):
+		energy_cost = val
+		%Cost.text = str(energy_cost)
 
 ## other stuff
 
@@ -13,6 +17,8 @@ const DESTINATION_THRESHOLD_SQ:float = 4
 func _ready() -> void:
 	SignalBus.card_choosing_side_updated.connect(_on_card_choosing_side_updated)
 	SignalBus.hovered_area_updated      .connect(_on_hovered_area_updated)
+	
+	energy_cost = 1
 
 var selected:bool:
 	set(val):

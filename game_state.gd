@@ -8,8 +8,19 @@ var item_tscn:PackedScene = preload("res://item.tscn")
 ## simpler = better
 
 ## pure logic
+func start_game() -> void:
+	energy = 3
+	money = 5
+	points_needed_for_level = 100
+	points = 0
 
-var points:int
+var points:int:
+	set(val):
+		#if points == val: return
+		points = val
+		SignalBus.points_changed.emit(val)
+
+var points_needed_for_level:int
 
 var hand_size:int
 var money:int
@@ -20,21 +31,26 @@ var max_turns:int
 var turns:int
 
 var max_energy:int
-var energy:int
-
+var energy:int:
+	set(val):
+		if energy == val:return
+		energy = val
+		SignalBus.energy_changed.emit(energy)
 var shop_reroll_price:int
 
 
 
 var item_zones:Array[ItemZone]
 
-## DEBUG
+
+
+## debug
 func _physics_process(delta: float) -> void:
 	
+	## debug/test removing stuff from scale
 	if Input.is_action_just_pressed("ui_accept"): ## enter, space
 		var smallest_zone:ItemZone
 		for zone:ItemZone in item_zones:
-			
 			
 			if not smallest_zone and zone.get_child_count() > 0:
 				smallest_zone = zone
@@ -46,7 +62,6 @@ func _physics_process(delta: float) -> void:
 			if zone.get_child_count() < smallest_zone.get_child_count():
 				smallest_zone = zone
 			
-				
 		if smallest_zone:
 			var item_to_remove:Item = smallest_zone.get_child(0)
 			smallest_zone.remove_child(item_to_remove)
@@ -110,21 +125,74 @@ func weight_on_plate(side:Constants.Side) -> int:
 			total += item.weight
 	
 	return total
+
+func input_end_turn() -> void:
+	## check for game or round loss (idea is to test which is more fun I guess)
 	
+	## alert player if they have legal moves left I guess (enough energy to play any cards in their hand)
+	
+	## discard remaining cards
+	
+	## animate/trigger end turn event
+	
+	## draw new cards
+		## Shuffle discard pile into draw pile if needed
+	pass
+	
+func draw_cards(n:int) -> void:
+	while n > 0:
+		## if not enough cards in discard zone
+			## animate/trigger discard shuffle
+		
+		## move the card into the hand
+		## animate/trigger card draw event
+		n -= 1
+
+func input_end_round() -> void:
+	## "Cash Out" button
+	
+	## failsafe, the cash out button should be disabled until this condition is true
+	if weight_on_plate(Constants.Side.left) != weight_on_plate(Constants.Side.right):
+		return
+	
+	## animate/trigger cash out event
+	
+	## move all cards to discard pile, this is NOT a game event
+
+func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
+	## trigger responses from party members/jokers/relics
+	
+	## trigger responses from items
+	
+	## trigger responses from cards in hand??
+	pass
+
 func input_play_card(card:Card, side:Constants.Side) -> void:
+	## could check for play queue I guess, like sts2
 	
 	var s:int = 0 if side == Constants.Side.left else 1
 	
-	## determine next column to place the item
 	
-	## check if have enough energy?
+	
+	## determine the column where the item will be placed
+	
+	
+	
+	## check if have enough energy
+	if energy < card.energy_cost:
+		## Failsafe, this check should happen on the card click
+		return
+	
+	energy -= card.energy_cost
+	
+	## test
+	points += 10
 	
 	## animate/trigger energy spent
 	
 	## animate/trigger put card on scale
 	
 	## animate/trigger balance change
-	
 	
 	## discard card
 	
@@ -145,8 +213,3 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	card.queue_free()
 	
 	
-func input_redraw() -> void:
-	pass
-
-func input_clear_scale() -> void:
-	pass

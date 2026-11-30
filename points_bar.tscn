@@ -10,21 +10,25 @@ size = Vector2(386, 23)
 script = ExtResource("1_1tdwf")
 
 [node name="Back" type="ColorRect" parent="." unique_id=1464842652]
+unique_name_in_owner = true
 offset_right = 386.0
 offset_bottom = 23.0
 color = Color(0.18359044, 0.18359044, 0.18359044, 1)
 
 [node name="Preview" type="ColorRect" parent="." unique_id=861988104]
+unique_name_in_owner = true
 offset_right = 159.0
 offset_bottom = 23.0
 color = Color(0, 0.29055098, 0.23596159, 1)
 
 [node name="Animated" type="ColorRect" parent="." unique_id=623482283]
+unique_name_in_owner = true
 offset_right = 40.0
 offset_bottom = 23.0
 color = Color(0, 1, 0.5019608, 1)
 
 [node name="Label" type="Label" parent="." unique_id=536369983]
+unique_name_in_owner = true
 offset_right = 386.0
 offset_bottom = 23.0
 text = "0/100"

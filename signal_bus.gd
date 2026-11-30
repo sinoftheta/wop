@@ -2,6 +2,8 @@ extends Node
 
 signal item_placed(side:Constants.Side)
 
+signal points_changed(points:int)
+
 signal balance_changed(balance:int)
 signal money_changed(money:int)
 signal level_changed(level:int)

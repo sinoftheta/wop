@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://bfkasivfhg8cy" path="res://sod_2.gd" id="3_q5obu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qf75p"]
-size = Vector2(56, 72)
+size = Vector2(68, 86)
 
 [node name="Card" type="Node2D" unique_id=1902789426]
 script = ExtResource("1_rjlel")
@@ -14,7 +14,6 @@ script = ExtResource("1_rjlel")
 [node name="Handle" type="Node2D" parent="." unique_id=179444546]
 unique_name_in_owner = true
 top_level = true
-scale = Vector2(1.2, 1.2)
 
 [node name="Area2D" type="Area2D" parent="Handle" unique_id=386927900]
 unique_name_in_owner = true
@@ -33,14 +32,25 @@ unique_name_in_owner = true
 [node name="Face" type="Node2D" parent="Handle/Faux3DTX/HoverTX" unique_id=305569450]
 editor_description = "this should maybe be a subviewport idk"
 
-[node name="Weight" type="Label" parent="Handle/Faux3DTX/HoverTX/Face" unique_id=1774739910]
-offset_right = 40.0
-offset_bottom = 23.0
-
 [node name="Card" type="Sprite2D" parent="Handle/Faux3DTX/HoverTX/Face" unique_id=406594338]
+position = Vector2(-4, -5)
 texture = ExtResource("1_kikvd")
 
 [node name="Icon" type="Sprite2D" parent="Handle/Faux3DTX/HoverTX/Face" unique_id=1656920118]
+
+[node name="Cost" type="Label" parent="Handle/Faux3DTX/HoverTX/Face" unique_id=1774739910]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -37.0
+offset_top = -54.0
+offset_right = -27.0
+offset_bottom = -31.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "0"
+horizontal_alignment = 1
 
 [node name="SOD2" type="Node" parent="." unique_id=1715663135]
 unique_name_in_owner = true
