@@ -56,6 +56,7 @@ text = "End Round"
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1368938675]
 
 [node name="HandCardZone" type="Node2D" parent="." unique_id=1403933631]
+unique_name_in_owner = true
 position = Vector2(0, 130)
 script = ExtResource("2_1bvp3")
 length = 300.0
@@ -185,3 +186,5 @@ visible = false
 follow_viewport_enabled = true
 
 [node name="Tooltip" parent="TTLayer" unique_id=1856955126 instance=ExtResource("7_272bh")]
+
+[connection signal="pressed" from="EndTurn" to="." method="_on_end_turn_pressed"]

@@ -8,11 +8,15 @@ var item_tscn:PackedScene = preload("res://item.tscn")
 ## simpler = better
 
 ## pure logic
+
 func start_game() -> void:
 	energy = 3
 	money = 5
 	points_needed_for_level = 100
 	points = 0
+	cards_played_in_round = 0
+	remaining_turns = 5
+	level = 1
 
 var points:int:
 	set(val):
@@ -31,11 +35,10 @@ var money:int:
 
 var level:int
 
-var max_turns:int = 3
-var turns:int
+var remaining_turns:int
 
-const max_rounds:int = 3 ## I'm like 99% sure this will never change
-var rounds:int
+var rounds:int ## rounds count up
+var cards_played_in_round:int
 
 var max_energy:int
 var energy:int:
@@ -144,12 +147,29 @@ func weight_on_plate(side:Constants.Side) -> int:
 	
 	return total
 
+var test_tween:Tween
 func input_end_turn() -> void:
-	## check for game or round loss (idea is to test which is more fun I guess)
-	
 	## alert player if they have legal moves left I guess (enough energy to play any cards in their hand)
 	
+	
+	## check for game over
+	if remaining_turns == 0:
+		## game over!
+		return
+	
+	
+	if test_tween: test_tween.kill()
+	test_tween = create_tween().set_parallel()
+	
 	## discard remaining cards
+	## while hand_zone.get_child_count() > 0: THIS ONLY WORKS WITH THE "VIRTUAL LOGIC" PATTERN FROM BELLUA
+	
+	for card:Card in hand_zone.get_children():
+		test_tween.tween_callback(func () -> void: hand_zone.remove_child(card))\
+		.set_delay(0.05 * (hand_zone.get_child_count() - card.get_index()))
+		## animate/trigger discard
+		## check if card has "retain"
+		discard_pile.push_back(card)
 	
 	## animate/trigger end turn event
 	
@@ -169,9 +189,17 @@ func draw_cards(n:int) -> void:
 func input_end_round() -> void:
 	## "Cash Out" button
 	
+	## button tooltip should explain the following failsafes
+	
+	## failsafe, the cash out button should be disabled until this condition is true
+	if cards_played_in_round == 0:
+		return
+	
 	## failsafe, the cash out button should be disabled until this condition is true
 	if weight_on_plate(Constants.Side.left) != weight_on_plate(Constants.Side.right):
 		return
+	
+	cards_played_in_round = 0
 	
 	## animate/trigger cash out event
 	
@@ -201,6 +229,7 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 		## Failsafe, this check should happen on the card click
 		return
 	
+	cards_played_in_round += 1
 	energy -= card.energy_cost
 	
 	## test

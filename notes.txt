@@ -113,17 +113,20 @@ mechanics of rounds:
 	if thats the case then I'll need to limit turns
 	
 	case 1:
+====================================================================================================
+====================================================================================================
 		you can end round whenever the scales are balanced (you must have placed at least 1 card)
-		ending round ends the turn as well
+		ending round ends the turn as well (to prevent round end spam?)
 		you have a limited number of turns to take per level
 		
 		the downside of ending the round is that the scale is cleared
-		the upside is you get to visit the shop
+		the upside is you get to visit the shop (shop gives you at least 1 free thing)
 		
-		only way to level up is to end the round with enough points
+		only way to level up is to end the round with enough points, this will not kill you if you have 0 turns left
 		(maybe the "end round" button will be replaced with a "level up" button)
 		(maybe there will just be a 3rd button for leveling up)
-	
+====================================================================================================
+====================================================================================================
 	case 2:
 		you can end round whenever the scales are balanced
 		you have a limited number of rounds to spend per level
@@ -139,3 +142,8 @@ mechanics of rounds:
 	case 2/2.5 is what I remember from bag game
 	I'm going with case 1
 	
+
+
+some slightly more diegetic "options" keyword choice
+"retain" -> "lasting"
+"etherial" -> "fleeting"
