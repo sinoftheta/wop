@@ -9,7 +9,6 @@ var tween:Tween
 
 
 func _on_points_changed(points:int) -> void:
-	print("huh")
 	#if tween:tween.kill()
 	#tween = create_tween()
 	%Preview.size.x = %Back.size.x * float(points) / GameState.points_needed_for_level

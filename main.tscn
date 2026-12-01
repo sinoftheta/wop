@@ -6,16 +6,24 @@
 [ext_resource type="Script" uid="uid://cx42ke3f8l4fi" path="res://card_zone.gd" id="2_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://crl10rio5s4va" path="res://points_bar.tscn" id="2_5vw27"]
 [ext_resource type="PackedScene" uid="uid://df6q0vcgwhg8i" path="res://arrow.tscn" id="3_h2yge"]
+[ext_resource type="PackedScene" uid="uid://dioetfpu60pqv" path="res://end_round.tscn" id="4_dg77c"]
 [ext_resource type="PackedScene" uid="uid://b8jsnh0othsx8" path="res://scale_plate.tscn" id="4_lquwl"]
 [ext_resource type="Script" uid="uid://b8xkyayu2wlxc" path="res://balance.gd" id="6_7mycd"]
 [ext_resource type="PackedScene" uid="uid://c1yexgl7d4y8i" path="res://tooltip.tscn" id="7_272bh"]
 [ext_resource type="Script" uid="uid://c4pcrv6b3y8sw" path="res://energy.gd" id="8_kek77"]
+[ext_resource type="Script" uid="uid://uh3bkxdymdpk" path="res://level.gd" id="10_efxa6"]
+[ext_resource type="Texture2D" uid="uid://ua1dkyibfpb5" path="res://discard_pile_icon.png" id="12_2cqfq"]
+[ext_resource type="Texture2D" uid="uid://bqkqcm6x3f3w0" path="res://draw_pile_icon.png" id="13_yaehf"]
+[ext_resource type="Script" uid="uid://q4p61pkcnn67" path="res://money.gd" id="13_ycdy4"]
+[ext_resource type="Script" uid="uid://dfajq7dqkn2q5" path="res://remaining_turns.gd" id="14_w48qg"]
 
 [node name="Main" type="Node2D" unique_id=768261063]
 script = ExtResource("1_4c57u")
 
 [node name="BGLayer" type="CanvasLayer" parent="." unique_id=2141716641]
+unique_name_in_owner = true
 layer = -1
+visible = false
 
 [node name="BG" type="ColorRect" parent="BGLayer" unique_id=1846490255]
 anchors_preset = 15
@@ -32,18 +40,18 @@ editor_description = "needs to be 1.5x ish scale"
 position = Vector2(-188, -164)
 
 [node name="EndTurn" type="Button" parent="." unique_id=399643119]
-offset_left = 182.0
-offset_top = 49.0
-offset_right = 260.0
-offset_bottom = 80.0
+offset_left = 199.0
+offset_top = 23.0
+offset_right = 277.0
+offset_bottom = 54.0
 text = "End Turn"
 
-[node name="EndRound" type="Button" parent="." unique_id=1699048848]
-offset_left = 195.0
-offset_top = 7.0
-offset_right = 274.0
-offset_bottom = 38.0
-text = "Cash Out"
+[node name="EndRound" parent="." unique_id=29402264 instance=ExtResource("4_dg77c")]
+offset_left = 198.0
+offset_top = -24.0
+offset_right = 277.0
+offset_bottom = 7.0
+text = "End Round"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1368938675]
 
@@ -87,10 +95,10 @@ side = 1
 z_index = 4
 
 [node name="Balance" type="Label" parent="." unique_id=1727969534]
-offset_left = 202.0
-offset_top = -53.0
-offset_right = 268.0
-offset_bottom = -4.0
+offset_left = 205.0
+offset_top = -76.0
+offset_right = 271.0
+offset_bottom = -27.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Balance:
 0"
@@ -98,6 +106,7 @@ horizontal_alignment = 1
 script = ExtResource("6_7mycd")
 
 [node name="LeftWeight" type="Label" parent="." unique_id=1845796023]
+visible = false
 offset_left = 163.0
 offset_top = -104.0
 offset_right = 220.0
@@ -108,6 +117,7 @@ text = "L Plate:
 horizontal_alignment = 1
 
 [node name="RightWeight" type="Label" parent="." unique_id=1289567428]
+visible = false
 offset_left = 252.0
 offset_top = -103.0
 offset_right = 310.0
@@ -127,6 +137,48 @@ text = "1
 energy"
 horizontal_alignment = 1
 script = ExtResource("8_kek77")
+
+[node name="Level" type="Label" parent="." unique_id=1720707475]
+offset_left = 204.0
+offset_top = -164.0
+offset_right = 262.0
+offset_bottom = -141.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Level: 1"
+script = ExtResource("10_efxa6")
+
+[node name="DiscardPile" type="Sprite2D" parent="." unique_id=1749551843]
+position = Vector2(248, 130)
+texture = ExtResource("12_2cqfq")
+flip_h = true
+
+[node name="DrawPile" type="Sprite2D" parent="." unique_id=1420118199]
+position = Vector2(-263, 130)
+texture = ExtResource("13_yaehf")
+flip_h = true
+
+[node name="Money" type="Label" parent="." unique_id=1932541329]
+offset_left = 207.0
+offset_top = -99.0
+offset_right = 247.0
+offset_bottom = -76.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "$: 0"
+script = ExtResource("13_ycdy4")
+
+[node name="RemainingTurns" type="Label" parent="." unique_id=1663730162]
+offset_left = 168.0
+offset_top = 56.0
+offset_right = 311.0
+offset_bottom = 105.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "remaining turns: 5"
+horizontal_alignment = 1
+script = ExtResource("14_w48qg")
+
+[node name="RemainingRounds" type="Label" parent="." unique_id=1117702466]
+offset_right = 40.0
+offset_bottom = 23.0
 
 [node name="TTLayer" type="CanvasLayer" parent="." unique_id=506152688]
 visible = false

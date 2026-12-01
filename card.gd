@@ -86,8 +86,14 @@ func zone_anchor_position() -> Vector2:
 func _process(delta: float) -> void:
 	update_faux_3d(delta)
 	
+	var s:float = (get_index() - sibling_count * 0.5)/sibling_count
+	var curve_height_term:Vector2 = -15 * Vector2.UP * s * s
+	
+	var curve_rotation_term:float = 0.0 if selected else (deg_to_rad(4) * (get_index() - sibling_count * 0.5)/sibling_count)
+	%Handle.rotation = lerpf(%Handle.rotation, curve_rotation_term, 0.8)
+	
 	var selected_offset:Vector2 = zone.b_hat.orthogonal() * -25.0 if selected else Vector2.ZERO
-	var render_destination:Vector2 = zone_anchor_position() + zone.position + selected_offset
+	var render_destination:Vector2 = zone_anchor_position() + zone.position + selected_offset + curve_height_term
 	
 	## this I could make into a SOD
 	var next_position:Vector2 = lerp(
@@ -149,6 +155,11 @@ func update_faux_3d(delta:float) -> void:
 	else: ## we don't need this param, but we still need this block in the if/else structure.
 		## idk I think that note is there just because "elif zone.contents_spread" reads better? or maybe there was another reason.
 		## faux 3d idle tilt effect
+		
+		#const angle_min:float = deg_to_rad(3)
+		#var curve_rotation_term:float = lerpf(-angle_min,angle_min,float(get_index())/sibling_count)
+		
+		
 		var positional_f3d:float =\
 		deg_to_rad(magnitude * sin(Engine.get_frames_drawn() * 0.01 + (get_index() + zone.get_index()) * PI * 0.2))
 		%Faux3DTX.skew     = lerpf(%Faux3DTX.skew,     positional_f3d,       bias) #* Options.motion

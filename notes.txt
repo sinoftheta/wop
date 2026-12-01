@@ -1,6 +1,8 @@
 "weighing your options" -> "a balanced diet"
 gubbies balanced diet
 feeding gloopy a balanced diet
+gubbies diner
+a balanced meal
 keywords:
 	
 	"feed" X
@@ -94,9 +96,46 @@ dragon: earn $1 for each option on the same plate
 magnet: draw a card
 bowling ball: earn x2 points if you cash out with 10 options on the scale
 running shoes: draw two cards when weighed on an empty plate
-
+item is removed from the scale when you end your turn
+item stays on the scale once when you end round
+card stays in your hand after you end the round
+"time is money" +$50 and -1 turn if placed on the right, +1 turn and lose all $ if placed on the left 
 
 
 
 all weight changes are simultanious when you place an item
-weight changes can be triggered on redraws
+weight changes can be triggered on turn end
+
+
+mechanics of rounds:
+	do I limit the number of rounds per level or not?
+	I'd like for it to be unlimited, you can end round as you please...
+	if thats the case then I'll need to limit turns
+	
+	case 1:
+		you can end round whenever the scales are balanced (you must have placed at least 1 card)
+		ending round ends the turn as well
+		you have a limited number of turns to take per level
+		
+		the downside of ending the round is that the scale is cleared
+		the upside is you get to visit the shop
+		
+		only way to level up is to end the round with enough points
+		(maybe the "end round" button will be replaced with a "level up" button)
+		(maybe there will just be a 3rd button for leveling up)
+	
+	case 2:
+		you can end round whenever the scales are balanced
+		you have a limited number of rounds to spend per level
+		you have a limited number of turns to take PER ROUND <------------------
+		rounds and turns are restored when you level up  
+		
+	case 2.5:
+		you can end round whenever the scales are balanced
+		you have a limited number of rounds to spend per level
+		you have a limited number of turns to take PER LEVEL <------------------
+		rounds and turns are restored when you level up
+	
+	case 2/2.5 is what I remember from bag game
+	I'm going with case 1
+	

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dioetfpu60pqv"]
+
+[ext_resource type="Script" uid="uid://dxkdf1nf53uxf" path="res://end_round.gd" id="1_t2lul"]
+
+[node name="EndRound" type="Button" unique_id=29402264]
+offset_left = 195.0
+offset_top = 7.0
+offset_right = 274.0
+offset_bottom = 38.0
+text = "Cash Out"
+script = ExtResource("1_t2lul")

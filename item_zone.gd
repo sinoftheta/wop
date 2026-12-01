@@ -14,6 +14,6 @@ func _ready() -> void:
 	GameState.item_zones.sort_custom(func (a:ItemZone,b:ItemZone) -> bool:
 		return a.rank < b.rank
 	)
-	if GameState.item_zones.size() == 6:
-		for zone:ItemZone in GameState.item_zones:
-			print(zone.rank)
+	#if GameState.item_zones.size() == 6:
+		#for zone:ItemZone in GameState.item_zones:
+			#print(zone.rank)

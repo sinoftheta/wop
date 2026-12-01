@@ -9,23 +9,33 @@ size = Vector2(386, 23)
 [node name="PointsBar" type="Node2D" unique_id=270109159]
 script = ExtResource("1_1tdwf")
 
+[node name="Area2D" type="Area2D" parent="." unique_id=631891818]
+visible = false
+script = ExtResource("2_v8okd")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=165571419]
+position = Vector2(193, 11.5)
+shape = SubResource("RectangleShape2D_qf75p")
+
 [node name="Back" type="ColorRect" parent="." unique_id=1464842652]
 unique_name_in_owner = true
 offset_right = 386.0
 offset_bottom = 23.0
+mouse_filter = 2
 color = Color(0.18359044, 0.18359044, 0.18359044, 1)
 
 [node name="Preview" type="ColorRect" parent="." unique_id=861988104]
 unique_name_in_owner = true
-offset_right = 159.0
+offset_right = 117.0
 offset_bottom = 23.0
-color = Color(0, 0.29055098, 0.23596159, 1)
+mouse_filter = 2
+color = Color(0, 0.20533329, 0.22, 1)
 
 [node name="Animated" type="ColorRect" parent="." unique_id=623482283]
 unique_name_in_owner = true
-offset_right = 40.0
 offset_bottom = 23.0
-color = Color(0, 1, 0.5019608, 1)
+mouse_filter = 2
+color = Color(0, 0.58966506, 0.14155641, 1)
 
 [node name="Label" type="Label" parent="." unique_id=536369983]
 unique_name_in_owner = true
@@ -33,10 +43,3 @@ offset_right = 386.0
 offset_bottom = 23.0
 text = "0/100"
 horizontal_alignment = 1
-
-[node name="Area2D" type="Area2D" parent="." unique_id=631891818]
-script = ExtResource("2_v8okd")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=165571419]
-position = Vector2(193, 11.5)
-shape = SubResource("RectangleShape2D_qf75p")

@@ -16,19 +16,26 @@ func start_game() -> void:
 
 var points:int:
 	set(val):
-		#if points == val: return
+		#if points == val: return ##debug, put this back
 		points = val
 		SignalBus.points_changed.emit(val)
 
 var points_needed_for_level:int
 
 var hand_size:int
-var money:int
+var money:int:
+	set(val):
+		if money == val:return
+		money = val
+		SignalBus.money_changed.emit(val)
 
 var level:int
 
-var max_turns:int
+var max_turns:int = 3
 var turns:int
+
+const max_rounds:int = 3 ## I'm like 99% sure this will never change
+var rounds:int
 
 var max_energy:int
 var energy:int:
@@ -41,6 +48,21 @@ var shop_reroll_price:int
 
 
 var item_zones:Array[ItemZone]
+#party_zone
+#exhaust_zone
+var draw_pile:Array[Card]
+var discard_pile:Array[Card]
+
+var hand_zone:CardZone
+
+## ehh, this doesnt fully solve the issue
+#var input_tween:Tween
+#var input_queue:Array
+#func _process(delta: float) -> void:
+	#if input_queue.size() > 0:
+		#pass
+#func input_test() -> void:
+	#pass
 
 
 
@@ -71,14 +93,10 @@ func _physics_process(delta: float) -> void:
 		SignalBus.balance_changed.emit(
 			balance
 		)
-		
 
 
-#party_zone
-#exhaust_zone
-var draw_zone:CardZone
-var hand_zone:CardZone
-var discard_zone:CardZone
+
+
 
 ## animation/player input/other stuff
 
