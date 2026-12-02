@@ -5,3 +5,4 @@ func _ready() -> void:
 
 func _on_level_changed(level:int) -> void:
 	text = str(level)
+	

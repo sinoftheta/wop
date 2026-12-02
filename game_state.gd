@@ -22,41 +22,71 @@ var points:int:
 	set(val):
 		#if points == val: return ##debug, put this back
 		points = val
-		SignalBus.points_changed.emit(val)
+		AnimationController.esdp("points_changed", val)
 
 var points_needed_for_level:int
 
-var hand_size:int
+var draw_ammount:int = 5
 var money:int:
 	set(val):
 		if money == val:return
 		money = val
-		SignalBus.money_changed.emit(val)
+		AnimationController.esdp("money_changed", val)
+var level:int:
+	set(val):
+		if level == val:return
+		level = val
+		AnimationController.esdp("level_changed", val)
+var remaining_turns:int:
+	set(val):
+		if remaining_turns == val:return
+		remaining_turns = val
+		AnimationController.esdp("remaining_turns_changed", val)
 
-var level:int
-
-var remaining_turns:int
-
-var rounds:int ## rounds count up
-var cards_played_in_round:int
-
+var rounds:int ## rounds count up... they're also not part of the UI??
+var cards_played_in_round:int ## not part of the UI
 var max_energy:int
 var energy:int:
 	set(val):
 		if energy == val:return
 		energy = val
-		SignalBus.energy_changed.emit(energy)
+		AnimationController.esdp("energy_changed", val)
+		
 var shop_reroll_price:int
 
 
-
+## zones are where the nodes hang out
 var item_zones:Array[ItemZone]
-#party_zone
-#exhaust_zone
+var hand_zone:CardZone
+
+## "logical piles" move references around during the logical step,
+## nodes move around later in the animation to reflect movement defined in the logical step
+var hand_pile:Array[Card]
 var draw_pile:Array[Card]
 var discard_pile:Array[Card]
+var item_piles:Array[Array]
 
-var hand_zone:CardZone
+func build_logic_piles() -> void:
+	item_piles.clear()
+	for zone:ItemZone in item_zones:
+		var pile:Array = []
+		for item:Item in zone.get_children():
+			pile.push_back(item)
+		item_piles.push_back(pile)
+	
+	hand_pile.clear()
+	for card:Card in hand_zone.get_children():
+		hand_pile.push_back(card)
+		
+	## These don't really need to be built rn cus they're not nodes
+	## draw_pile
+	## discard_pile
+
+## do I REALLY need this? its a somewhat difficult pattern to work with
+
+## is there a way to do some sort of await queue system?
+
+
 
 ## ehh, this doesnt fully solve the issue
 #var input_tween:Tween
@@ -127,7 +157,6 @@ func next_free_column(side:Constants.Side) -> int:
 	var count_2:int = item_zones[s + 2].get_child_count()
 	
 	if count_0 <= count_1 and count_0 <= count_2:
-		print("condition a")
 		return 0
 	if count_1 <= count_2:
 		return 1
@@ -138,8 +167,6 @@ func next_free_column(side:Constants.Side) -> int:
 	
 func weight_on_plate(side:Constants.Side) -> int:
 	var r:Array = range(0,3) if side == Constants.Side.left else range(3,6)
-	
-	print(r)
 	var total:int = 0
 	for i:int in r:
 		for item:Item in item_zones[i].get_children():
@@ -147,31 +174,75 @@ func weight_on_plate(side:Constants.Side) -> int:
 	
 	return total
 
-var test_tween:Tween
 func input_end_turn() -> void:
-	## alert player if they have legal moves left I guess (enough energy to play any cards in their hand)
 	
+	## failsafe
+	if AnimationController.playing():
+		return
+		
+	build_logic_piles()
+	AnimationController.play()
+	
+	
+	
+	## alert player if they have legal moves left I guess (enough energy to play any cards in their hand)
 	
 	## check for game over
 	if remaining_turns == 0:
+		print("fuckyou huhhhhh")
 		## game over!
 		return
 	
 	
-	if test_tween: test_tween.kill()
-	test_tween = create_tween().set_parallel()
-	
-	## discard remaining cards
-	## while hand_zone.get_child_count() > 0: THIS ONLY WORKS WITH THE "VIRTUAL LOGIC" PATTERN FROM BELLUA
-	
-	for card:Card in hand_zone.get_children():
-		test_tween.tween_callback(func () -> void: hand_zone.remove_child(card))\
-		.set_delay(0.05 * (hand_zone.get_child_count() - card.get_index()))
-		## animate/trigger discard
-		## check if card has "retain"
-		discard_pile.push_back(card)
-	
+	## restore energy
+	energy = 3
+		
 	## animate/trigger end turn event
+	
+	## discard remaining cards in hand
+	while hand_pile.size() > 0:
+		
+		##TODO: skip discarding retained cards
+		
+		var card:Card = hand_pile.pop_back()
+		discard_pile.push_back(card)
+		
+		## TODO: animate/trigger card-will-be-discarded
+		
+		AnimationController.tween.tween_callback(func () -> void:
+			## TODO: play a sfx
+			hand_zone.remove_child(card)
+		).set_delay(AnimationController.playhead)
+		
+		AnimationController.advance_card_move_tick()
+	
+	AnimationController.advance_card_move_tick()
+	## Draw up to draw_ammount
+	for i:int in draw_ammount:
+		
+		if draw_pile.size() == 0:
+			if discard_pile.size() == 0:
+				break
+			## animate/trigger shuffle discard pile into draw pile
+			while discard_pile.size() > 0:
+				draw_pile.push_back(discard_pile.pop_back())
+			##TODO: seed this
+			draw_pile.shuffle()
+		
+		var card:Card = draw_pile.pop_back()
+		
+		## TODO: animate/trigger card-will-be-drawn
+		
+		hand_pile.push_front(card)
+		AnimationController.tween.tween_callback(func () -> void:
+			## TODO: play a sfx
+			hand_zone.add_child(card)
+			card.handle_position.x -= 150
+			hand_zone.move_child(card,0)
+		).set_delay(AnimationController.playhead)
+		
+		AnimationController.advance_card_move_tick()
+	
 	
 	## draw new cards
 		## Shuffle discard pile into draw pile if needed
@@ -187,6 +258,12 @@ func draw_cards(n:int) -> void:
 		n -= 1
 
 func input_end_round() -> void:
+	## failsafe
+	if AnimationController.playing():
+		return
+		
+	build_logic_piles()
+	AnimationController.play()
 	## "Cash Out" button
 	
 	## button tooltip should explain the following failsafes
@@ -214,19 +291,27 @@ func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
 	pass
 
 func input_play_card(card:Card, side:Constants.Side) -> void:
+	
+	## failsafe
+	if AnimationController.playing():
+		return
+		
+	build_logic_piles()
+	AnimationController.play()
+	
 	## could check for play queue I guess, like sts2
 	
 	var s:int = 0 if side == Constants.Side.left else 1
 	
 	
 	
-	## determine the column where the item will be placed
 	
 	
 	
-	## check if have enough energy
+	
+	## failsafe, this check should happen on the card click
 	if energy < card.energy_cost:
-		## Failsafe, this check should happen on the card click
+		
 		return
 	
 	cards_played_in_round += 1
@@ -241,8 +326,11 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	
 	## animate/trigger balance change
 	
-	## discard card
+	## animate/trigger card
 	
+	## TODO: animate/trigger card-will-be-discarded
+	
+	## determine the column where the item will be placed
 	var nfc:int = next_free_column(side)
 	prints("playing", card, "on", Constants.Side.keys()[side], "in column", nfc)
 	## instantiate & place item on scale
@@ -257,6 +345,6 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	SignalBus.item_placed.emit(side)
 	
 	card.get_parent().remove_child(card)
-	card.queue_free()
+	discard_pile.push_back(card)
 	
 	

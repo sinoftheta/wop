@@ -86,10 +86,10 @@ func zone_anchor_position() -> Vector2:
 func _process(delta: float) -> void:
 	update_faux_3d(delta)
 	
-	var s:float = (get_index() - sibling_count * 0.5)/sibling_count
-	var curve_height_term:Vector2 = -15 * Vector2.UP * s * s
+	var s:float = (0.5 + get_index() - sibling_count * 0.5)/sibling_count * 1.1
+	var curve_height_term:Vector2 = -45 * Vector2.UP * s * s
 	
-	var curve_rotation_term:float = 0.0 if selected else (deg_to_rad(4) * (get_index() - sibling_count * 0.5)/sibling_count)
+	var curve_rotation_term:float = 0.0 if selected else (deg_to_rad(20) * s)
 	%Handle.rotation = lerpf(%Handle.rotation, curve_rotation_term, 0.8)
 	
 	var selected_offset:Vector2 = zone.b_hat.orthogonal() * -25.0 if selected else Vector2.ZERO
