@@ -9,3 +9,5 @@ offset_right = 274.0
 offset_bottom = 38.0
 text = "Cash Out"
 script = ExtResource("1_t2lul")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

@@ -189,9 +189,12 @@ func input_end_turn() -> void:
 	
 	## check for game over
 	if remaining_turns == 0:
-		print("fuckyou huhhhhh")
+		SignalBus.temp_game_over.emit()
 		## game over!
 		return
+	
+	## decriment turn
+	remaining_turns -= 1
 	
 	
 	## restore energy
@@ -209,27 +212,38 @@ func input_end_turn() -> void:
 		
 		## TODO: animate/trigger card-will-be-discarded
 		
-		AnimationController.tween.tween_callback(func () -> void:
+		AnimationController.cap(func () -> void:
 			## TODO: play a sfx
 			hand_zone.remove_child(card)
-		).set_delay(AnimationController.playhead)
-		
+		)
+		AnimationController.esap("discard_pile_size_changed", discard_pile.size())
 		AnimationController.advance_card_move_tick()
 	
 	AnimationController.advance_card_move_tick()
+	AnimationController.advance_card_move_tick()
+	
 	## Draw up to draw_ammount
 	for i:int in draw_ammount:
 		
 		if draw_pile.size() == 0:
+			AnimationController.advance_card_move_tick()
 			if discard_pile.size() == 0:
 				break
 			## animate/trigger shuffle discard pile into draw pile
 			while discard_pile.size() > 0:
 				draw_pile.push_back(discard_pile.pop_back())
+				
+				AnimationController.esap("discard_pile_size_changed", discard_pile.size())
+				AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+				AnimationController.advance_card_move_tick()
+				
 			##TODO: seed this
 			draw_pile.shuffle()
+			AnimationController.advance_card_move_tick()
+			
 		
 		var card:Card = draw_pile.pop_back()
+		AnimationController.esap("draw_pile_size_changed", draw_pile.size())
 		
 		## TODO: animate/trigger card-will-be-drawn
 		
@@ -242,11 +256,6 @@ func input_end_turn() -> void:
 		).set_delay(AnimationController.playhead)
 		
 		AnimationController.advance_card_move_tick()
-	
-	
-	## draw new cards
-		## Shuffle discard pile into draw pile if needed
-	pass
 	
 func draw_cards(n:int) -> void:
 	while n > 0:
@@ -268,19 +277,41 @@ func input_end_round() -> void:
 	
 	## button tooltip should explain the following failsafes
 	
-	## failsafe, the cash out button should be disabled until this condition is true
+	## failsafe, the "end round" button should be disabled until this condition is true
 	if cards_played_in_round == 0:
 		return
 	
-	## failsafe, the cash out button should be disabled until this condition is true
+	## failsafe, the "end round" button should be disabled until this condition is true
 	if weight_on_plate(Constants.Side.left) != weight_on_plate(Constants.Side.right):
 		return
 	
+	print("round ended")
 	cards_played_in_round = 0
 	
-	## animate/trigger cash out event
+	## animate/trigger round-end event
 	
 	## move all cards to discard pile, this is NOT a game event
+	while hand_pile.size() > 0:
+		var card:Card = hand_pile.pop_back()
+		draw_pile.push_back(card)
+		AnimationController.cap(func () -> void:
+			## TODO: play a sfx
+			hand_zone.remove_child(card)
+		)
+		AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+		AnimationController.advance_card_move_tick()
+	while discard_pile.size() > 0:
+		draw_pile.push_back(discard_pile.pop_back())
+		AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+		AnimationController.esap("discard_pile_size_changed", discard_pile.size())
+		AnimationController.advance_card_move_tick()
+	
+	## clear the scale
+	## for column in items
+	
+	
+	##TODO: shuffle draw_pile
+		
 
 func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
 	## trigger responses from party members/jokers/relics
@@ -304,11 +335,6 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	var s:int = 0 if side == Constants.Side.left else 1
 	
 	
-	
-	
-	
-	
-	
 	## failsafe, this check should happen on the card click
 	if energy < card.energy_cost:
 		
@@ -317,16 +343,13 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	cards_played_in_round += 1
 	energy -= card.energy_cost
 	
-	## test
-	points += 10
+	## award points from card
 	
 	## animate/trigger energy spent
 	
 	## animate/trigger put card on scale
 	
 	## animate/trigger balance change
-	
-	## animate/trigger card
 	
 	## TODO: animate/trigger card-will-be-discarded
 	
@@ -346,5 +369,6 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	
 	card.get_parent().remove_child(card)
 	discard_pile.push_back(card)
+	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
 	
 	

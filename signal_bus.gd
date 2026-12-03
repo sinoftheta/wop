@@ -12,3 +12,5 @@ signal energy_changed(energy:int)
 signal remaining_turns_changed(remaining_turns:int)
 signal discard_pile_size_changed(size:int)
 signal draw_pile_size_changed   (size:int)
+
+signal temp_game_over()
