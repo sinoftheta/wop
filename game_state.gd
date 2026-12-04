@@ -184,6 +184,10 @@ func animate_pile_sizes() -> void:
 	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
 	AnimationController.esap("draw_pile_size_changed", draw_pile.size())
 
+func can_select_card(card:Card) -> bool:
+	## check "next_play_restrictions" or something?
+	return card.energy_cost <= energy
+
 func input_end_turn() -> void:
 	
 	## failsafe
@@ -337,12 +341,20 @@ func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
 	## trigger responses from cards in hand??
 	pass
 
+func try_select_card(card:Card) -> void:
+	if card.energy_cost > energy:
+		SignalBus.card_select_failed.emit(-1)
+		## TODO:
+		## add reasons
+		return
+	card_choosing_side = card
+
 func input_play_card(card:Card, side:Constants.Side) -> void:
 	
 	## failsafe
 	if AnimationController.playing():
 		return
-		
+	
 	build_logic_piles()
 	AnimationController.play()
 	

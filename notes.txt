@@ -101,7 +101,7 @@ item stays on the scale once when you end round
 card stays in your hand after you end the round
 "time is money" +$50 and -1 turn if placed on the right, +1 turn and lose all $ if placed on the left 
 
-
+"the next card you play must be one of the adjacent cards"
 
 all weight changes are simultanious when you place an item
 weight changes can be triggered on turn end

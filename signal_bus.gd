@@ -18,3 +18,5 @@ signal discard_pile_size_changed(size:int)
 signal draw_pile_size_changed   (size:int)
 
 signal temp_game_over()
+
+signal card_select_failed(reason:int)
