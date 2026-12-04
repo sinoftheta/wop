@@ -18,6 +18,12 @@ func start_game() -> void:
 	remaining_turns = 5
 	level = 1
 
+var phase:Constants.GamePhase:
+	set(val):
+		if phase == val: return
+		phase = val
+		AnimationController.esdp("game_phase_changed", val)
+
 var points:int:
 	set(val):
 		#if points == val: return ##debug, put this back
@@ -174,11 +180,19 @@ func weight_on_plate(side:Constants.Side) -> int:
 	
 	return total
 
+func animate_pile_sizes() -> void:
+	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
+	AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+
 func input_end_turn() -> void:
 	
 	## failsafe
 	if AnimationController.playing():
 		return
+	
+	## failsafe
+	if card_choosing_side:
+		card_choosing_side = null
 		
 	build_logic_piles()
 	AnimationController.play()
@@ -216,7 +230,7 @@ func input_end_turn() -> void:
 			## TODO: play a sfx
 			hand_zone.remove_child(card)
 		)
-		AnimationController.esap("discard_pile_size_changed", discard_pile.size())
+		animate_pile_sizes()
 		AnimationController.advance_card_move_tick()
 	
 	AnimationController.advance_card_move_tick()
@@ -233,8 +247,7 @@ func input_end_turn() -> void:
 			while discard_pile.size() > 0:
 				draw_pile.push_back(discard_pile.pop_back())
 				
-				AnimationController.esap("discard_pile_size_changed", discard_pile.size())
-				AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+				animate_pile_sizes()
 				AnimationController.advance_card_move_tick()
 				
 			##TODO: seed this
@@ -243,7 +256,7 @@ func input_end_turn() -> void:
 			
 		
 		var card:Card = draw_pile.pop_back()
-		AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+		animate_pile_sizes()
 		
 		## TODO: animate/trigger card-will-be-drawn
 		
@@ -270,6 +283,10 @@ func input_end_round() -> void:
 	## failsafe
 	if AnimationController.playing():
 		return
+	
+	## failsafe
+	if card_choosing_side:
+		card_choosing_side = null
 		
 	build_logic_piles()
 	AnimationController.play()
@@ -298,12 +315,11 @@ func input_end_round() -> void:
 			## TODO: play a sfx
 			hand_zone.remove_child(card)
 		)
-		AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+		animate_pile_sizes()
 		AnimationController.advance_card_move_tick()
 	while discard_pile.size() > 0:
 		draw_pile.push_back(discard_pile.pop_back())
-		AnimationController.esap("draw_pile_size_changed", draw_pile.size())
-		AnimationController.esap("discard_pile_size_changed", discard_pile.size())
+		animate_pile_sizes()
 		AnimationController.advance_card_move_tick()
 	
 	## clear the scale

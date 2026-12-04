@@ -41,6 +41,10 @@ func play() -> void:
 	tween = create_tween().set_parallel(true)
 	tween.set_speed_scale(1.0) ## TODO: Options.animation_speed
 	tween.tween_callback(func () -> void: pass) ## avoids empty animations that cause errors; godot = dumb
+	
+	SignalBus.animation_playing_updated.emit(true)
+	await tween.finished
+	SignalBus.animation_playing_updated.emit(false)
 
 
 func playing() -> bool:

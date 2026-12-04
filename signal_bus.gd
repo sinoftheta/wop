@@ -1,9 +1,13 @@
 extends Node
 
-signal item_placed(side:Constants.Side)
 
+signal animation_playing_updated(playing:bool)
+
+signal item_placed(side:Constants.Side)
 signal hovered_area_updated(area:Area2D)
 signal card_choosing_side_updated(card:Card) ## can be null
+
+signal game_phase_changed(phase:Constants.GamePhase)
 signal points_changed(points:int)
 signal balance_changed(balance:int)
 signal money_changed(money:int)

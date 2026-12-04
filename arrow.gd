@@ -6,16 +6,19 @@ func _ready() -> void:
 	set_process(false)
 	visible = false
 
+var init_p1:bool
 var cur_card:Card
 func _on_card_choosing_side_updated(card:Card) -> void:
 	if card:
 		cur_card = card
 		visible = true
+		init_p1 = true
 		set_process(true)
 	else:
 		cur_card = null
 		visible = false
 		set_process(false)
+
 
 
 func _on_hovered_area_updated(area:Area2D) -> void:
@@ -56,6 +59,11 @@ func _process(_delta: float) -> void:
 	
 	p0 = cur_card.handle_position + Vector2(0, -35) ## start above card
 	p2 = get_global_mouse_position() ##TODO: translate this so the point is actually on the mouse point... oh damn thats tricky??
+	
+	
+	if init_p1:
+		p1 = lerp(p0,p2,randf())
+	init_p1 = false
 	
 	#p1.y = (p2.y - p0.y) * 1.0 ## control is vertically (proportinally) above end point
 	#p1.x = (p2.x + p0.x) * 0.5 ## control is horizontally at the midpoint of start and end

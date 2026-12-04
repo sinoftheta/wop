@@ -17,3 +17,7 @@ enum UIElement {
 enum GameEvent {
 	
 }
+enum GamePhase {
+	scale,
+	shop,
+}

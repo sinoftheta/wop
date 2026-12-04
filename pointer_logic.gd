@@ -32,12 +32,13 @@ func _ready() -> void:
 	#parameters.canvas_instance_id = %CanvasLayer.get_instance_id() ## holy fucking shit
 	
 	SignalBus.item_placed.connect(_on_item_placed)
+	
 
 var item_ignore_timer:int = 0
-func _on_item_placed(side:Constants.Side) -> void:
+func _on_item_placed(_side:Constants.Side) -> void:
 	item_ignore_timer = 35
 
-func _physics_process(delta:float) -> void:
+func _physics_process(_delta:float) -> void:
 	
 	## dec the item ignore timer
 	item_ignore_timer = maxi(item_ignore_timer - 1, 0)
@@ -98,7 +99,7 @@ func _physics_process(delta:float) -> void:
 		return
 	
 	## act depending on the hovered area I guess
-	if Input.is_action_just_pressed("mouse_left"):
+	if Input.is_action_just_pressed("mouse_left") and not AnimationController.playing():
 		match hover_type:
 			HoverType.nothing:
 				GameState.card_choosing_side = null
