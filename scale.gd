@@ -8,6 +8,10 @@ extends Node2D
 func _ready() -> void:
 	SignalBus.balance_changed.connect(_on_balance_changed)
 	SignalBus.item_placed.connect(_on_item_placed)
+	
+	SignalBus.game_phase_changed.connect(_on_game_phase_changed)
+func _on_game_phase_changed(phase:Constants.GamePhase) -> void:
+	visible = phase == Constants.GamePhase.scale
 
 var item_placed_left_tween:Tween
 var item_placed_right_tween:Tween

@@ -12,8 +12,7 @@ func _ready() -> void:
 	GameState.start_game()
 
 ## TODO: move this somewhere else
-func _on_end_turn_pressed() -> void:
-	GameState.input_end_turn()
+
 
 func _on_temp_game_over() -> void:
 	%TempLoseMessage.visible = true

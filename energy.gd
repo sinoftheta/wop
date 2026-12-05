@@ -3,9 +3,13 @@ extends Label
 var ox:float
 
 func _ready() -> void:
+	ox = position.x
 	SignalBus.energy_changed.connect(_on_energy_changed)
 	SignalBus.card_select_failed.connect(_on_card_select_failed)
-	ox = position.x
+	SignalBus.game_phase_changed.connect(_on_game_phase_changed)
+	
+func _on_game_phase_changed(phase:Constants.GamePhase) -> void:
+	visible = phase == Constants.GamePhase.scale
 
 func _on_energy_changed(energy:int) -> void:
 	text = str(energy) + "\nenergy"

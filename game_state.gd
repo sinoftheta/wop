@@ -300,16 +300,19 @@ func input_end_round() -> void:
 	
 	## failsafe, the "end round" button should be disabled until this condition is true
 	if cards_played_in_round == 0:
+		##TODO: signal?
 		return
 	
 	## failsafe, the "end round" button should be disabled until this condition is true
 	if weight_on_plate(Constants.Side.left) != weight_on_plate(Constants.Side.right):
+		## TODO: signal?
 		return
 	
 	print("round ended")
 	cards_played_in_round = 0
 	
 	## animate/trigger round-end event
+	
 	
 	## move all cards to discard pile, this is NOT a game event
 	while hand_pile.size() > 0:
@@ -331,7 +334,8 @@ func input_end_round() -> void:
 	
 	
 	##TODO: shuffle draw_pile
-		
+	
+	phase = Constants.GamePhase.shop
 
 func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
 	## trigger responses from party members/jokers/relics
@@ -399,4 +403,7 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	discard_pile.push_back(card)
 	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
 	
-	
+func input_enter_scale() -> void:
+	## check that we're in the shop
+	## check that we're not in an animation
+	pass

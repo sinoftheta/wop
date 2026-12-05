@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cx42ke3f8l4fi" path="res://card_zone.gd" id="2_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://crl10rio5s4va" path="res://points_bar.tscn" id="2_5vw27"]
 [ext_resource type="PackedScene" uid="uid://df6q0vcgwhg8i" path="res://arrow.tscn" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://dfmy3fgvg0gdn" path="res://end_turn.gd" id="4_cegan"]
 [ext_resource type="PackedScene" uid="uid://dioetfpu60pqv" path="res://end_round.tscn" id="4_dg77c"]
 [ext_resource type="PackedScene" uid="uid://b8jsnh0othsx8" path="res://scale_plate.tscn" id="4_lquwl"]
 [ext_resource type="Script" uid="uid://b8xkyayu2wlxc" path="res://balance.gd" id="6_7mycd"]
@@ -47,6 +48,7 @@ offset_top = 23.0
 offset_right = 277.0
 offset_bottom = 54.0
 text = "End Turn"
+script = ExtResource("4_cegan")
 
 [node name="EndRound" parent="." unique_id=29402264 instance=ExtResource("4_dg77c")]
 offset_left = 198.0
@@ -221,4 +223,4 @@ scale = Vector2(3, 3)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "game over!"
 
-[connection signal="pressed" from="EndTurn" to="." method="_on_end_turn_pressed"]
+[connection signal="pressed" from="EndTurn" to="EndTurn" method="_on_pressed"]
