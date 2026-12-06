@@ -147,3 +147,5 @@ mechanics of rounds:
 some slightly more diegetic "options" keyword choice
 "retain" -> "lasting"
 "etherial" -> "fleeting"
+
+card types for eating theme: bug, garbage, plant/vegetable, human food/treat

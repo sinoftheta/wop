@@ -223,4 +223,13 @@ scale = Vector2(3, 3)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "game over!"
 
+[node name="Pick3CardZone" type="Node2D" parent="." unique_id=1219723374]
+script = ExtResource("2_1bvp3")
+
+[node name="RerollableCardZone" type="Node2D" parent="." unique_id=1589113946]
+script = ExtResource("2_1bvp3")
+
+[node name="LevelPersistCardZone" type="Node2D" parent="." unique_id=1882863372]
+script = ExtResource("2_1bvp3")
+
 [connection signal="pressed" from="EndTurn" to="EndTurn" method="_on_pressed"]

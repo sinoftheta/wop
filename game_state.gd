@@ -188,6 +188,16 @@ func can_select_card(card:Card) -> bool:
 	## check "next_play_restrictions" or something?
 	return card.energy_cost <= energy
 
+func draw_cards(n:int) -> void:
+	while n > 0:
+		## if not enough cards in discard zone
+			## animate/trigger discard shuffle
+		
+		##TODO: animate/trigger card-drawn event
+		## move the card into the hand
+		## animate/trigger card draw event
+		n -= 1
+
 func input_end_turn() -> void:
 	
 	## failsafe
@@ -265,23 +275,16 @@ func input_end_turn() -> void:
 		## TODO: animate/trigger card-will-be-drawn
 		
 		hand_pile.push_front(card)
-		AnimationController.tween.tween_callback(func () -> void:
+		AnimationController.cap(func () -> void:
 			## TODO: play a sfx
 			hand_zone.add_child(card)
 			card.handle_position.x -= 150
 			hand_zone.move_child(card,0)
-		).set_delay(AnimationController.playhead)
+		)
 		
 		AnimationController.advance_card_move_tick()
 	
-func draw_cards(n:int) -> void:
-	while n > 0:
-		## if not enough cards in discard zone
-			## animate/trigger discard shuffle
-		
-		## move the card into the hand
-		## animate/trigger card draw event
-		n -= 1
+
 
 func input_end_round() -> void:
 	## failsafe
@@ -331,7 +334,19 @@ func input_end_round() -> void:
 	
 	## clear the scale
 	## for column in items
-	
+	var pile_i:int = 0
+	for pile:Array[Item] in item_piles:
+		##TODO: make exceptions for items with like "retain across shops" or whatever its gonna be called
+		while pile.size() > 0:
+			var item:Item = pile.pop_back()
+			AnimationController.cap(func () -> void:
+				## TODO: play a sfx
+				## poof effect or something
+				item_zones[pile_i].remove_child(item)
+				item.queue_free()
+			)
+			AnimationController.advance_card_move_tick()
+		pile_i += 1
 	
 	##TODO: shuffle draw_pile
 	

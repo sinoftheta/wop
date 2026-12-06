@@ -51,7 +51,8 @@ func playing() -> bool:
 	if not tween: return false
 	return tween.is_running()
 	
-## Call at playhead
+## Call At Playhead.
+## f will be called at time AnimationController.playhead
 func cap(f:Callable) -> void:
 	tween.tween_callback(f).set_delay(playhead)
 
