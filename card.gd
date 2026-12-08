@@ -5,7 +5,8 @@ extends Node2D
 var energy_cost:int:
 	set(val):
 		energy_cost = val
-		%Cost.text = str(energy_cost)
+		if not is_node_ready(): await ready
+		%Cost.text = str(val)
 
 ## other stuff
 
@@ -18,8 +19,6 @@ func _ready() -> void:
 	SignalBus.card_choosing_side_updated.connect(_on_card_choosing_side_updated)
 	SignalBus.hovered_area_updated      .connect(_on_hovered_area_updated)
 	
-	energy_cost = 1
-
 var selected:bool:
 	set(val):
 		selected = val

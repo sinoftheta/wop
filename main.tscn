@@ -1,14 +1,16 @@
 [gd_scene format=3 uid="uid://dnj16p66qi4j1"]
 
 [ext_resource type="Script" uid="uid://chb623rfripyb" path="res://main.gd" id="1_4c57u"]
-[ext_resource type="PackedScene" uid="uid://blafhqp5pjhn4" path="res://card.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://dess2gctvp2j" path="res://scale.tscn" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://cx42ke3f8l4fi" path="res://card_zone.gd" id="2_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://crl10rio5s4va" path="res://points_bar.tscn" id="2_5vw27"]
+[ext_resource type="Script" uid="uid://de5ys46dfqpjw" path="res://shop_phase_elements.gd" id="2_getpj"]
+[ext_resource type="Script" uid="uid://bk642ul7ad5ul" path="res://scale_phase_elements.gd" id="3_82xsv"]
 [ext_resource type="PackedScene" uid="uid://df6q0vcgwhg8i" path="res://arrow.tscn" id="3_h2yge"]
 [ext_resource type="Script" uid="uid://dfmy3fgvg0gdn" path="res://end_turn.gd" id="4_cegan"]
 [ext_resource type="PackedScene" uid="uid://dioetfpu60pqv" path="res://end_round.tscn" id="4_dg77c"]
 [ext_resource type="PackedScene" uid="uid://b8jsnh0othsx8" path="res://scale_plate.tscn" id="4_lquwl"]
+[ext_resource type="Script" uid="uid://b6721xd7078ps" path="res://return_to_scale.gd" id="4_ryguw"]
 [ext_resource type="Script" uid="uid://b8xkyayu2wlxc" path="res://balance.gd" id="6_7mycd"]
 [ext_resource type="PackedScene" uid="uid://c1yexgl7d4y8i" path="res://tooltip.tscn" id="7_272bh"]
 [ext_resource type="Script" uid="uid://c4pcrv6b3y8sw" path="res://energy.gd" id="8_kek77"]
@@ -36,13 +38,34 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Scale" parent="." unique_id=592840729 instance=ExtResource("2_0xm2m")]
+[node name="ShopPhaseElements" type="Node2D" parent="." unique_id=1133078615]
+script = ExtResource("2_getpj")
+
+[node name="Pick3CardZone" type="Node2D" parent="ShopPhaseElements" unique_id=1219723374]
+script = ExtResource("2_1bvp3")
+
+[node name="RerollableCardZone" type="Node2D" parent="ShopPhaseElements" unique_id=1589113946]
+script = ExtResource("2_1bvp3")
+
+[node name="LevelPersistCardZone" type="Node2D" parent="ShopPhaseElements" unique_id=1882863372]
+script = ExtResource("2_1bvp3")
+
+[node name="ReturnToScale" type="Button" parent="ShopPhaseElements" unique_id=315181819]
+offset_left = 204.0
+offset_right = 275.0
+offset_bottom = 54.0
+text = "Return
+To Scale"
+script = ExtResource("4_ryguw")
+
+[node name="ScalePhaseElements" type="Node2D" parent="." unique_id=1745628178]
+visible = false
+script = ExtResource("3_82xsv")
+
+[node name="Scale" parent="ScalePhaseElements" unique_id=592840729 instance=ExtResource("2_0xm2m")]
 editor_description = "needs to be 1.5x ish scale"
 
-[node name="PointsBar" parent="." unique_id=1464842652 instance=ExtResource("2_5vw27")]
-position = Vector2(-188, -164)
-
-[node name="EndTurn" type="Button" parent="." unique_id=399643119]
+[node name="EndTurn" type="Button" parent="ScalePhaseElements" unique_id=399643119]
 offset_left = 199.0
 offset_top = 23.0
 offset_right = 277.0
@@ -50,89 +73,27 @@ offset_bottom = 54.0
 text = "End Turn"
 script = ExtResource("4_cegan")
 
-[node name="EndRound" parent="." unique_id=29402264 instance=ExtResource("4_dg77c")]
+[node name="EndRound" parent="ScalePhaseElements" unique_id=29402264 instance=ExtResource("4_dg77c")]
 offset_left = 198.0
 offset_top = -24.0
-offset_right = 277.0
+offset_right = 290.0
 offset_bottom = 7.0
 text = "End Round"
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1368938675]
-
-[node name="HandCardZone" type="Node2D" parent="." unique_id=1403933631]
+[node name="HandCardZone" type="Node2D" parent="ScalePhaseElements" unique_id=1403933631]
 unique_name_in_owner = true
 position = Vector2(0, 130)
 script = ExtResource("2_1bvp3")
 length = 300.0
 
-[node name="Card" parent="HandCardZone" unique_id=1902789426 instance=ExtResource("1_ig7tw")]
-
-[node name="Card2" parent="HandCardZone" unique_id=514740867 instance=ExtResource("1_ig7tw")]
-
-[node name="Card3" parent="HandCardZone" unique_id=1626874930 instance=ExtResource("1_ig7tw")]
-
-[node name="Card4" parent="HandCardZone" unique_id=49996312 instance=ExtResource("1_ig7tw")]
-
-[node name="Card5" parent="HandCardZone" unique_id=2016795855 instance=ExtResource("1_ig7tw")]
-
-[node name="Card6" parent="HandCardZone" unique_id=430100244 instance=ExtResource("1_ig7tw")]
-
-[node name="Card7" parent="HandCardZone" unique_id=1932450412 instance=ExtResource("1_ig7tw")]
-
-[node name="Card8" parent="HandCardZone" unique_id=1773948163 instance=ExtResource("1_ig7tw")]
-
-[node name="Card9" parent="HandCardZone" unique_id=1311941856 instance=ExtResource("1_ig7tw")]
-
-[node name="Card10" parent="HandCardZone" unique_id=1575533493 instance=ExtResource("1_ig7tw")]
-
-[node name="Card11" parent="HandCardZone" unique_id=27780844 instance=ExtResource("1_ig7tw")]
-
-[node name="Card12" parent="HandCardZone" unique_id=152522769 instance=ExtResource("1_ig7tw")]
-
-[node name="ScalePlateL" parent="." unique_id=1880027680 instance=ExtResource("4_lquwl")]
+[node name="ScalePlateL" parent="ScalePhaseElements" unique_id=1880027680 instance=ExtResource("4_lquwl")]
 position = Vector2(-75, -18)
 
-[node name="ScalePlateR" parent="." unique_id=1528707431 instance=ExtResource("4_lquwl")]
+[node name="ScalePlateR" parent="ScalePhaseElements" unique_id=1528707431 instance=ExtResource("4_lquwl")]
 position = Vector2(75, -18)
 side = 1
 
-[node name="Arrow" parent="." unique_id=1844010288 instance=ExtResource("3_h2yge")]
-z_index = 4
-
-[node name="Balance" type="Label" parent="." unique_id=1727969534]
-offset_left = 205.0
-offset_top = -76.0
-offset_right = 271.0
-offset_bottom = -27.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Balance:
-0"
-horizontal_alignment = 1
-script = ExtResource("6_7mycd")
-
-[node name="LeftWeight" type="Label" parent="." unique_id=1845796023]
-visible = false
-offset_left = 163.0
-offset_top = -104.0
-offset_right = 220.0
-offset_bottom = -55.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "L Plate:
-1"
-horizontal_alignment = 1
-
-[node name="RightWeight" type="Label" parent="." unique_id=1289567428]
-visible = false
-offset_left = 252.0
-offset_top = -103.0
-offset_right = 310.0
-offset_bottom = -54.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "R Plate:
-2"
-horizontal_alignment = 1
-
-[node name="Energy" type="Label" parent="." unique_id=1077198213]
+[node name="Energy" type="Label" parent="ScalePhaseElements" unique_id=1077198213]
 offset_left = -290.0
 offset_top = 18.0
 offset_right = -237.0
@@ -144,6 +105,33 @@ energy"
 horizontal_alignment = 1
 script = ExtResource("8_kek77")
 
+[node name="Balance" type="Label" parent="ScalePhaseElements" unique_id=1727969534]
+offset_left = 205.0
+offset_top = -76.0
+offset_right = 271.0
+offset_bottom = -27.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Balance:
+0"
+horizontal_alignment = 1
+script = ExtResource("6_7mycd")
+
+[node name="DiscardPile" type="Sprite2D" parent="ScalePhaseElements" unique_id=1749551843]
+position = Vector2(-262, 130)
+texture = ExtResource("12_2cqfq")
+
+[node name="DiscardPileSize" type="Label" parent="ScalePhaseElements" unique_id=1835456300]
+offset_left = -244.0
+offset_top = 133.0
+offset_right = -204.0
+offset_bottom = 156.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "0"
+script = ExtResource("17_yaehf")
+
+[node name="PointsBar" parent="." unique_id=1464842652 instance=ExtResource("2_5vw27")]
+position = Vector2(-188, -164)
+
 [node name="Level" type="Label" parent="." unique_id=1720707475]
 offset_left = 204.0
 offset_top = -164.0
@@ -152,16 +140,6 @@ offset_bottom = -141.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Level: 1"
 script = ExtResource("10_efxa6")
-
-[node name="DiscardPile" type="Sprite2D" parent="." unique_id=1749551843]
-position = Vector2(248, 130)
-texture = ExtResource("12_2cqfq")
-flip_h = true
-
-[node name="DrawPile" type="Sprite2D" parent="." unique_id=1420118199]
-position = Vector2(-263, 130)
-texture = ExtResource("13_yaehf")
-flip_h = true
 
 [node name="Money" type="Label" parent="." unique_id=1932541329]
 offset_left = 218.0
@@ -183,33 +161,18 @@ text = "remaining turns: 5"
 horizontal_alignment = 1
 script = ExtResource("14_w48qg")
 
-[node name="RemainingRounds" type="Label" parent="." unique_id=1117702466]
-offset_right = 40.0
-offset_bottom = 23.0
-
-[node name="TTLayer" type="CanvasLayer" parent="." unique_id=506152688]
-visible = false
-follow_viewport_enabled = true
-
-[node name="Tooltip" parent="TTLayer" unique_id=1856955126 instance=ExtResource("7_272bh")]
-
-[node name="DiscardPileSize" type="Label" parent="." unique_id=1835456300]
-offset_left = 193.0
-offset_top = 133.0
-offset_right = 233.0
-offset_bottom = 156.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "0"
-horizontal_alignment = 2
-script = ExtResource("17_yaehf")
+[node name="DrawPile" type="Sprite2D" parent="." unique_id=1420118199]
+position = Vector2(225, 130)
+texture = ExtResource("13_yaehf")
 
 [node name="DrawPileSize" type="Label" parent="." unique_id=1651882677]
-offset_left = -247.0
+offset_left = 166.0
 offset_top = 134.0
-offset_right = -207.0
+offset_right = 209.0
 offset_bottom = 157.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "0"
+horizontal_alignment = 2
 script = ExtResource("18_074og")
 
 [node name="TempLoseMessage" type="Label" parent="." unique_id=877768865]
@@ -223,13 +186,16 @@ scale = Vector2(3, 3)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "game over!"
 
-[node name="Pick3CardZone" type="Node2D" parent="." unique_id=1219723374]
-script = ExtResource("2_1bvp3")
+[node name="Arrow" parent="." unique_id=1844010288 instance=ExtResource("3_h2yge")]
+z_index = 4
 
-[node name="RerollableCardZone" type="Node2D" parent="." unique_id=1589113946]
-script = ExtResource("2_1bvp3")
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1368938675]
 
-[node name="LevelPersistCardZone" type="Node2D" parent="." unique_id=1882863372]
-script = ExtResource("2_1bvp3")
+[node name="TTLayer" type="CanvasLayer" parent="." unique_id=506152688]
+visible = false
+follow_viewport_enabled = true
 
-[connection signal="pressed" from="EndTurn" to="EndTurn" method="_on_pressed"]
+[node name="Tooltip" parent="TTLayer" unique_id=1856955126 instance=ExtResource("7_272bh")]
+
+[connection signal="pressed" from="ShopPhaseElements/ReturnToScale" to="ShopPhaseElements/ReturnToScale" method="_on_pressed"]
+[connection signal="pressed" from="ScalePhaseElements/EndTurn" to="ScalePhaseElements/EndTurn" method="_on_pressed"]

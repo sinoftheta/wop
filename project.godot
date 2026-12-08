@@ -23,6 +23,7 @@ SignalBus="*uid://bcgwxt743pob0"
 GameState="*uid://c778aq3fsw6d7"
 PointerLogic="*uid://cuihu2dl5dsng"
 AnimationController="*uid://c6upw85wepkv6"
+ShopState="*uid://dnk1hnvyd7y7"
 
 [display]
 

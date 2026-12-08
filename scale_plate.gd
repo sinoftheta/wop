@@ -8,7 +8,6 @@ func _ready() -> void:
 	SignalBus.hovered_area_updated.connect(_on_hovered_area_updated)
 	SignalBus.card_choosing_side_updated.connect(_on_card_choosing_side_updated) ## can be null
 	visible = false
-	pass
 
 func _on_card_choosing_side_updated(card:Card) -> void:
 	if card:

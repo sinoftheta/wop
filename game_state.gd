@@ -10,13 +10,20 @@ var item_tscn:PackedScene = preload("res://item.tscn")
 ## pure logic
 
 func start_game() -> void:
-	energy = 3
+	
+	for i:int in 15:
+		var card:Card = card_tscn.instantiate()
+		card.energy_cost = randi_range(0,2)
+		draw_pile.push_back(card)
+	
 	money = 5
 	points_needed_for_level = 100
 	points = 0
-	cards_played_in_round = 0
 	remaining_turns = 5
 	level = 1
+	
+	AnimationController.esdp("game_phase_changed", phase)
+	start_round()
 
 var phase:Constants.GamePhase:
 	set(val):
@@ -32,7 +39,7 @@ var points:int:
 
 var points_needed_for_level:int
 
-var draw_ammount:int = 5
+var base_hand_size:int = 5
 var money:int:
 	set(val):
 		if money == val:return
@@ -175,7 +182,7 @@ func weight_on_plate(side:Constants.Side) -> int:
 	var r:Array = range(0,3) if side == Constants.Side.left else range(3,6)
 	var total:int = 0
 	for i:int in r:
-		for item:Item in item_zones[i].get_children():
+		for item:Item in item_piles[i]:
 			total += item.weight
 	
 	return total
@@ -184,19 +191,44 @@ func animate_pile_sizes() -> void:
 	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
 	AnimationController.esap("draw_pile_size_changed", draw_pile.size())
 
-func can_select_card(card:Card) -> bool:
-	## check "next_play_restrictions" or something?
-	return card.energy_cost <= energy
 
-func draw_cards(n:int) -> void:
-	while n > 0:
-		## if not enough cards in discard zone
-			## animate/trigger discard shuffle
+## Draw N cards. Re-shuffles the discard pile if needed.
+## from_effect signifies weather or not the card draw is due to a card effect or
+## due to a turn starting. 
+func draw_cards(n:int, from_effect:bool=false) -> void:
+	assert(AnimationController.playing())
+	for i:int in n:
+		if draw_pile.size() == 0:
+			AnimationController.advance_card_move_tick()
+			if discard_pile.size() == 0:
+				## no more cards to draw!!
+				return
+			## animate/trigger shuffle discard pile into draw pile
+			while discard_pile.size() > 0:
+				draw_pile.push_back(discard_pile.pop_back())
+				
+				animate_pile_sizes()
+				AnimationController.advance_card_move_tick()
+				
+			##TODO: seed this
+			draw_pile.shuffle()
+			AnimationController.advance_card_move_tick()
+			
 		
-		##TODO: animate/trigger card-drawn event
-		## move the card into the hand
-		## animate/trigger card draw event
-		n -= 1
+		var card:Card = draw_pile.pop_back()
+		animate_pile_sizes()
+		
+		## TODO: animate/trigger card-will-be-drawn
+		
+		hand_pile.push_back(card)
+		AnimationController.cap(func () -> void:
+			## TODO: play a sfx
+			hand_zone.add_child(card)
+			card.handle_position.x = 150
+			#hand_zone.move_child(card,0)
+		)
+		
+		AnimationController.advance_card_move_tick()
 
 func input_end_turn() -> void:
 	
@@ -250,39 +282,8 @@ func input_end_turn() -> void:
 	AnimationController.advance_card_move_tick()
 	AnimationController.advance_card_move_tick()
 	
-	## Draw up to draw_ammount
-	for i:int in draw_ammount:
-		
-		if draw_pile.size() == 0:
-			AnimationController.advance_card_move_tick()
-			if discard_pile.size() == 0:
-				break
-			## animate/trigger shuffle discard pile into draw pile
-			while discard_pile.size() > 0:
-				draw_pile.push_back(discard_pile.pop_back())
-				
-				animate_pile_sizes()
-				AnimationController.advance_card_move_tick()
-				
-			##TODO: seed this
-			draw_pile.shuffle()
-			AnimationController.advance_card_move_tick()
-			
-		
-		var card:Card = draw_pile.pop_back()
-		animate_pile_sizes()
-		
-		## TODO: animate/trigger card-will-be-drawn
-		
-		hand_pile.push_front(card)
-		AnimationController.cap(func () -> void:
-			## TODO: play a sfx
-			hand_zone.add_child(card)
-			card.handle_position.x -= 150
-			hand_zone.move_child(card,0)
-		)
-		
-		AnimationController.advance_card_move_tick()
+	draw_cards(base_hand_size)
+	
 	
 
 
@@ -384,13 +385,12 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	
 	## failsafe, this check should happen on the card click
 	if energy < card.energy_cost:
-		
 		return
 	
 	cards_played_in_round += 1
 	energy -= card.energy_cost
 	
-	## award points from card
+	
 	
 	## animate/trigger energy spent
 	
@@ -398,27 +398,47 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	
 	## animate/trigger balance change
 	
+	## award points from card??? game mechanics? idk LOL
+	
 	## TODO: animate/trigger card-will-be-discarded
 	
 	## determine the column where the item will be placed
 	var nfc:int = next_free_column(side)
-	prints("playing", card, "on", Constants.Side.keys()[side], "in column", nfc)
+	#prints("playing", card, "on", Constants.Side.keys()[side], "in column", nfc)
 	## instantiate & place item on scale
 	var new_item:Item = item_tscn.instantiate()
 	var i:int = s * 3 + nfc
-	item_zones[i].add_child(new_item)
+	item_piles[i].push_back(new_item)
+	AnimationController.cap(func() -> void:
+		item_zones[i].add_child(new_item)
+		SignalBus.item_placed.emit(side)
+	)
 	
 	var balance:int = weight_on_plate(Constants.Side.left) - weight_on_plate(Constants.Side.right)
 	SignalBus.balance_changed.emit(
 		balance
 	)
-	SignalBus.item_placed.emit(side)
 	
+	hand_pile.erase(card)
 	card.get_parent().remove_child(card)
 	discard_pile.push_back(card)
 	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
+
+func start_round() -> void:
 	
-func input_enter_scale() -> void:
-	## check that we're in the shop
-	## check that we're not in an animation
-	pass
+	## animate/trigger start-round event I guess?
+	build_logic_piles()
+	AnimationController.play()
+	energy = 3
+	cards_played_in_round = 0
+	draw_cards(base_hand_size)
+	
+
+func input_return_to_scale() -> void:
+	phase = Constants.GamePhase.scale
+	
+	##TODO: exit shop animantion & triggers for party only
+	
+	##await AnimationController.tween.finished
+	start_round()
+	
