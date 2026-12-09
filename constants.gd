@@ -20,5 +20,7 @@ enum GameEvent {
 enum GamePhase {
 	scale,
 	shop,
-	scale_recap,
+	level_complete,
+	run_win,
+	run_lose
 }

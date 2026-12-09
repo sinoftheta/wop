@@ -295,7 +295,11 @@ func input_end_round() -> void:
 	## failsafe
 	if card_choosing_side:
 		card_choosing_side = null
-		
+	
+	## check if we advanced the level
+	var level_complete:bool = points == points_needed_for_level
+	
+	
 	build_logic_piles()
 	AnimationController.play()
 	## "Cash Out" button
@@ -350,8 +354,10 @@ func input_end_round() -> void:
 		pile_i += 1
 	
 	##TODO: shuffle draw_pile
-	
-	phase = Constants.GamePhase.shop
+	if level_complete:
+		phase = Constants.GamePhase.level_complete
+	else:
+		phase = Constants.GamePhase.shop
 
 func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
 	## trigger responses from party members/jokers/relics
@@ -389,7 +395,7 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	
 	cards_played_in_round += 1
 	energy -= card.energy_cost
-	
+	points += 20
 	
 	
 	## animate/trigger energy spent
