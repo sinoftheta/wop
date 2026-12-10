@@ -18,9 +18,17 @@ enum GameEvent {
 	
 }
 enum GamePhase {
-	scale,
+	scale, ## this should be "round?" to be consistent?
 	shop,
 	level_complete,
 	run_win,
 	run_lose
+}
+enum CardButtonType {
+	none,
+	buy,
+	sell,
+	take,
+	remove,
+	tap,
 }

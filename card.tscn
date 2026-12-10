@@ -26,6 +26,16 @@ shape = SubResource("RectangleShape2D_qf75p")
 [node name="Faux3DTX" type="Node2D" parent="Handle" unique_id=1254310133]
 unique_name_in_owner = true
 
+[node name="Button" type="Button" parent="Handle/Faux3DTX" unique_id=776450705]
+unique_name_in_owner = true
+visible = false
+offset_top = 26.0
+offset_right = 40.0
+offset_bottom = 57.0
+offset_transform_enabled = true
+offset_transform_position_ratio = Vector2(-0.5, -0.5)
+text = "BUY"
+
 [node name="HoverTX" type="Node2D" parent="Handle/Faux3DTX" unique_id=1521387307]
 unique_name_in_owner = true
 

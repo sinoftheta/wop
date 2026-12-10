@@ -23,6 +23,7 @@
 [ext_resource type="Script" uid="uid://dgn1t3s5w4wk5" path="res://discard_pile_size.gd" id="17_yaehf"]
 [ext_resource type="Script" uid="uid://s6wn004lim7l" path="res://draw_pile_size.gd" id="18_074og"]
 [ext_resource type="Script" uid="uid://cumuseft0ui50" path="res://level_complete_elements.gd" id="21_d13ii"]
+[ext_resource type="Script" uid="uid://cpg7ucxwru8hs" path="res://enter_shop_after_level_complete.gd" id="22_1u8w0"]
 
 [node name="Main" type="Node2D" unique_id=768261063]
 script = ExtResource("1_4c57u")
@@ -43,8 +44,11 @@ mouse_filter = 2
 [node name="ShopPhaseElements" type="Node2D" parent="." unique_id=1133078615]
 script = ExtResource("2_getpj")
 
-[node name="Pick3CardZone" type="Node2D" parent="ShopPhaseElements" unique_id=1219723374]
+[node name="FreeCardZone" type="Node2D" parent="ShopPhaseElements" unique_id=1219723374]
+unique_name_in_owner = true
+position = Vector2(0, -31)
 script = ExtResource("2_1bvp3")
+length = 150.0
 
 [node name="RerollableCardZone" type="Node2D" parent="ShopPhaseElements" unique_id=1589113946]
 script = ExtResource("2_1bvp3")
@@ -66,8 +70,10 @@ offset_bottom = 23.0
 text = "Take one"
 
 [node name="RerollButton" type="Button" parent="ShopPhaseElements" unique_id=1046323876]
-offset_right = 8.0
-offset_bottom = 8.0
+offset_left = 119.0
+offset_top = -44.0
+offset_right = 192.0
+offset_bottom = -13.0
 text = "reroll $1"
 script = ExtResource("5_ryguw")
 
@@ -97,6 +103,8 @@ text = "End Round"
 unique_name_in_owner = true
 position = Vector2(0, 130)
 script = ExtResource("2_1bvp3")
+curve_max_angle = 20.0
+curve_height = -45.0
 length = 300.0
 
 [node name="ScalePlateL" parent="ScalePhaseElements" unique_id=1880027680 instance=ExtResource("4_lquwl")]
@@ -198,17 +206,19 @@ offset_left = -189.0
 offset_top = -108.0
 offset_right = 182.0
 offset_bottom = -7.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Level Up!
 remaining turns bonus: $
 net weight bonus: $
 shops visited: should I reward shops visited?????"
 
-[node name="Button" type="Button" parent="LevelCompleteElements" unique_id=1671448561]
+[node name="EnterShopAfterLevelComplete" type="Button" parent="LevelCompleteElements" unique_id=1671448561]
 offset_left = -46.0
 offset_top = 6.0
 offset_right = 47.0
 offset_bottom = 37.0
 text = "Enter Shop"
+script = ExtResource("22_1u8w0")
 
 [node name="TempLoseMessage" type="Label" parent="." unique_id=877768865]
 unique_name_in_owner = true
@@ -235,3 +245,4 @@ follow_viewport_enabled = true
 [connection signal="pressed" from="ShopPhaseElements/ReturnToScale" to="ShopPhaseElements/ReturnToScale" method="_on_pressed"]
 [connection signal="pressed" from="ShopPhaseElements/RerollButton" to="ShopPhaseElements/RerollButton" method="_on_pressed"]
 [connection signal="pressed" from="ScalePhaseElements/EndTurn" to="ScalePhaseElements/EndTurn" method="_on_pressed"]
+[connection signal="pressed" from="LevelCompleteElements/EnterShopAfterLevelComplete" to="LevelCompleteElements/EnterShopAfterLevelComplete" method="_on_pressed"]

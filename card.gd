@@ -9,6 +9,34 @@ var energy_cost:int:
 		%Cost.text = str(val)
 
 ## other stuff
+var button_tween:Tween
+var button_type:Constants.CardButtonType:
+	set(val):
+		button_type = val
+		if not is_node_ready(): await ready
+		
+		if button_tween: button_tween.kill()
+		button_tween = create_tween()
+		
+		const t:float = 0.25
+		if button_type == Constants.CardButtonType.none:
+			button_tween.tween_property(%Button, "position:y", 26, t)\
+			.set_ease(Tween.EASE_OUT)\
+			.set_trans(Tween.TRANS_CIRC)
+			button_tween.tween_callback(func () -> void: %Button.visible = false)
+		else:
+			%Button.visible = true
+			match button_type:
+				Constants.CardButtonType.buy:
+					%Button.text = "buy"
+				Constants.CardButtonType.take:
+					%Button.text = "take"
+				_:
+					%Button.text = "error"
+			button_tween.tween_property(%Button, "position:y", 60, t)\
+			.set_ease(Tween.EASE_OUT)\
+			.set_trans(Tween.TRANS_CIRC)
+			
 
 const SPEED_LIMIT:float = 2000
 const ACCELERATION:float = 32#16
@@ -18,6 +46,7 @@ const DESTINATION_THRESHOLD_SQ:float = 4
 func _ready() -> void:
 	SignalBus.card_choosing_side_updated.connect(_on_card_choosing_side_updated)
 	SignalBus.hovered_area_updated      .connect(_on_hovered_area_updated)
+	button_type = Constants.CardButtonType.none
 	
 var selected:bool:
 	set(val):
@@ -86,9 +115,9 @@ func _process(delta: float) -> void:
 	update_faux_3d(delta)
 	
 	var s:float = (0.5 + get_index() - sibling_count * 0.5)/sibling_count * 1.1
-	var curve_height_term:Vector2 = -45 * Vector2.UP * s * s
+	var curve_height_term:Vector2 = zone.curve_height * Vector2.UP * s * s
 	
-	var curve_rotation_term:float = 0.0 if selected else (deg_to_rad(20) * s)
+	var curve_rotation_term:float = 0.0 if selected else (deg_to_rad(zone.curve_max_angle) * s)
 	%Handle.rotation = lerpf(%Handle.rotation, curve_rotation_term, 0.8)
 	
 	var selected_offset:Vector2 = zone.b_hat.orthogonal() * -25.0 if selected else Vector2.ZERO

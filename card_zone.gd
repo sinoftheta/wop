@@ -5,6 +5,9 @@ extends Node2D
 #@export var contents_draggable:bool
 #@export var contents_selectable:bool
 
+@export_range(0,360) var curve_max_angle:float = 0 ## deg_to_rad(20)
+@export var curve_height   :float = 0 ## -45
+
 ## distance between cards. Cards will not go past the zone's length, meaning
 ## this value will be "crushed" and ignored when (N-1) * card_padding > length
 ## where N is the number of cards in the zone. 

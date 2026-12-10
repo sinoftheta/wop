@@ -7,8 +7,12 @@ var item_tscn:PackedScene = preload("res://item.tscn")
 ## what if you combine turns and rounds... yeah woah that might be dope??
 ## simpler = better
 
-## pure logic
 
+
+################################################################################
+## Resetters
+################################################################################
+##TODO: these should consistently start animations, or not
 func start_game() -> void:
 	
 	for i:int in 15:
@@ -17,13 +21,41 @@ func start_game() -> void:
 		draw_pile.push_back(card)
 	
 	money = 5
-	points_needed_for_level = 100
-	points = 0
-	remaining_turns = 5
+	
+	turns_per_level = 5
 	level = 1
 	
 	AnimationController.esdp("game_phase_changed", phase)
+	start_level()
 	start_round()
+
+func start_level() -> void:
+	
+	points_needed_for_level = level * 100
+	points = 0
+	remaining_turns = turns_per_level
+
+func start_round() -> void:
+	
+	## animate/trigger start-round event I guess?
+	build_logic_piles()
+	AnimationController.play()
+	energy = 3
+	cards_played_in_round = 0
+	draw_cards(base_hand_size)
+
+func start_shop() -> void:
+	#build_logic_piles()
+	#AnimationController.play()
+	## way overly pedantic for now....
+	for i:int in 3:
+		var card:Card = card_tscn.instantiate()
+		shop_free_pile.push_back(card)
+		shop_free_zone.add_child(card)
+		## free_card.shop_price = 0
+		#AnimationController.
+func end_shop() -> void:
+	pass
 
 var phase:Constants.GamePhase:
 	set(val):
@@ -50,6 +82,8 @@ var level:int:
 		if level == val:return
 		level = val
 		AnimationController.esdp("level_changed", val)
+
+var turns_per_level:int
 var remaining_turns:int:
 	set(val):
 		if remaining_turns == val:return
@@ -71,6 +105,8 @@ var shop_reroll_price:int
 ## zones are where the nodes hang out
 var item_zones:Array[ItemZone]
 var hand_zone:CardZone
+var shop_free_zone:CardZone
+
 
 ## "logical piles" move references around during the logical step,
 ## nodes move around later in the animation to reflect movement defined in the logical step
@@ -78,88 +114,11 @@ var hand_pile:Array[Card]
 var draw_pile:Array[Card]
 var discard_pile:Array[Card]
 var item_piles:Array[Array]
+var shop_free_pile:Array[Card]
 
-func build_logic_piles() -> void:
-	item_piles.clear()
-	for zone:ItemZone in item_zones:
-		var pile:Array = []
-		for item:Item in zone.get_children():
-			pile.push_back(item)
-		item_piles.push_back(pile)
-	
-	hand_pile.clear()
-	for card:Card in hand_zone.get_children():
-		hand_pile.push_back(card)
-		
-	## These don't really need to be built rn cus they're not nodes
-	## draw_pile
-	## discard_pile
-
-## do I REALLY need this? its a somewhat difficult pattern to work with
-
-## is there a way to do some sort of await queue system?
-
-
-
-## ehh, this doesnt fully solve the issue
-#var input_tween:Tween
-#var input_queue:Array
-#func _process(delta: float) -> void:
-	#if input_queue.size() > 0:
-		#pass
-#func input_test() -> void:
-	#pass
-
-
-
-## debug
-func _physics_process(delta: float) -> void:
-	
-	## debug/test removing stuff from scale
-	if Input.is_action_just_pressed("ui_accept"): ## enter, space
-		var smallest_zone:ItemZone
-		for zone:ItemZone in item_zones:
-			
-			if not smallest_zone and zone.get_child_count() > 0:
-				smallest_zone = zone
-			
-			## disregard
-			if zone.get_child_count() == 0: continue
-			
-			## if new smallest, update
-			if zone.get_child_count() < smallest_zone.get_child_count():
-				smallest_zone = zone
-			
-		if smallest_zone:
-			var item_to_remove:Item = smallest_zone.get_child(0)
-			smallest_zone.remove_child(item_to_remove)
-			item_to_remove.queue_free()
-			
-		var balance:int = weight_on_plate(Constants.Side.left) - weight_on_plate(Constants.Side.right)
-		SignalBus.balance_changed.emit(
-			balance
-		)
-
-
-
-
-
-## animation/player input/other stuff
-
-## replace this/put this in an InputState autoload or variable?
-## maybe it should be a stack instead of a single state?
-var card_choosing_side:Card:
-	set(card):
-		if card_choosing_side == card: return
-		card_choosing_side = card
-		SignalBus.card_choosing_side_updated.emit(card)
-		if card:
-			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
-
-
+################################################################################
+## Other/helpers
+################################################################################
 func next_free_column(side:Constants.Side) -> int:
 	
 	var s:int = 0 if side == Constants.Side.left else 3
@@ -179,22 +138,119 @@ func next_free_column(side:Constants.Side) -> int:
 	#return 2
 	
 func weight_on_plate(side:Constants.Side) -> int:
+	## pretty sure this should only be called when animating cus we reference item_piles
+	##assert(AnimationController.playing())
+	
 	var r:Array = range(0,3) if side == Constants.Side.left else range(3,6)
 	var total:int = 0
 	for i:int in r:
 		for item:Item in item_piles[i]:
 			total += item.weight
-	
 	return total
 
-func animate_pile_sizes() -> void:
-	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
-	AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+## this needs to handle like fucking everything, just like in bellua
+func try_select_card(card:Card) -> void:
+	if card.energy_cost > energy:
+		SignalBus.card_select_failed.emit(-1)
+		## TODO:
+		## add reasons
+		return
+	card_choosing_side = card
+	
+## must be called BEFORE an animation plays
+func build_logic_piles() -> void:
+	assert(not AnimationController.playing())
+	item_piles.clear()
+	for zone:ItemZone in item_zones:
+		var pile:Array = []
+		for item:Item in zone.get_children():
+			pile.push_back(item)
+		item_piles.push_back(pile)
+	
+	hand_pile.clear()
+	for card:Card in hand_zone.get_children():
+		hand_pile.push_back(card)
+		
+	## These don't really need to be built rn cus they're not nodes
+	## draw_pile
+	## discard_pile
+	
+	shop_free_pile.clear()
+	for card:Card in shop_free_zone.get_children():
+		shop_free_pile.push_back(card)
 
+## do I REALLY need this? its a somewhat difficult pattern to work with
+
+## is there a way to do some sort of await queue system?
+
+
+
+## ehh, this doesnt fully solve the issue
+#var input_tween:Tween
+#var input_queue:Array
+#func _process(delta: float) -> void:
+	#if input_queue.size() > 0:
+		#pass
+#func input_test() -> void:
+	#pass
+
+
+
+## debug
+#func _physics_process(delta: float) -> void:
+	#
+	### debug/test removing stuff from scale
+	#if Input.is_action_just_pressed("ui_accept"): ## enter, space
+		#var smallest_zone:ItemZone
+		#for zone:ItemZone in item_zones:
+			#
+			#if not smallest_zone and zone.get_child_count() > 0:
+				#smallest_zone = zone
+			#
+			### disregard
+			#if zone.get_child_count() == 0: continue
+			#
+			### if new smallest, update
+			#if zone.get_child_count() < smallest_zone.get_child_count():
+				#smallest_zone = zone
+			#
+		#if smallest_zone:
+			#var item_to_remove:Item = smallest_zone.get_child(0)
+			#smallest_zone.remove_child(item_to_remove)
+			#item_to_remove.queue_free()
+			#
+		#var balance:int = weight_on_plate(Constants.Side.left) - weight_on_plate(Constants.Side.right)
+		#SignalBus.balance_changed.emit(
+			#balance
+		#)
+
+
+
+
+
+## animation/player input/other stuff
+
+## replace this/put this in an InputState autoload or variable?
+## maybe it should be a stack instead of a single state?
+var card_choosing_side:Card: ##TODO: this should be "selected_card"
+	set(card):
+		if card_choosing_side == card: return
+		card_choosing_side = card
+		SignalBus.card_choosing_side_updated.emit(card)
+		if card:
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+
+################################################################################
+## animation methods
+################################################################################
 
 ## Draw N cards. Re-shuffles the discard pile if needed.
 ## from_effect signifies weather or not the card draw is due to a card effect or
-## due to a turn starting. 
+## due to a turn starting.
 func draw_cards(n:int, from_effect:bool=false) -> void:
 	assert(AnimationController.playing())
 	for i:int in n:
@@ -229,6 +285,24 @@ func draw_cards(n:int, from_effect:bool=false) -> void:
 		)
 		
 		AnimationController.advance_card_move_tick()
+
+func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
+	assert(AnimationController.playing())
+	## trigger responses from party members/jokers/relics
+	
+	## trigger responses from items
+	
+	## trigger responses from cards in hand??
+	pass
+
+func animate_pile_sizes() -> void:
+	assert(AnimationController.playing())
+	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
+	AnimationController.esap("draw_pile_size_changed", draw_pile.size())
+
+################################################################################
+## Game Inputs
+################################################################################
 
 func input_end_turn() -> void:
 	
@@ -297,12 +371,14 @@ func input_end_round() -> void:
 		card_choosing_side = null
 	
 	## check if we advanced the level
-	var level_complete:bool = points == points_needed_for_level
+	## could also just check for equality & cap points at points_needed_for_level??
+	var level_complete:bool = points >= points_needed_for_level
+	
+
 	
 	
 	build_logic_piles()
 	AnimationController.play()
-	## "Cash Out" button
 	
 	## button tooltip should explain the following failsafes
 	
@@ -316,7 +392,13 @@ func input_end_round() -> void:
 		## TODO: signal?
 		return
 	
-	print("round ended")
+	if level_complete:
+		## reset the level here
+		## animate/trigger leveled_up event
+		level += 1
+		start_level()
+
+	
 	cards_played_in_round = 0
 	
 	## animate/trigger round-end event
@@ -358,22 +440,7 @@ func input_end_round() -> void:
 		phase = Constants.GamePhase.level_complete
 	else:
 		phase = Constants.GamePhase.shop
-
-func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
-	## trigger responses from party members/jokers/relics
-	
-	## trigger responses from items
-	
-	## trigger responses from cards in hand??
-	pass
-
-func try_select_card(card:Card) -> void:
-	if card.energy_cost > energy:
-		SignalBus.card_select_failed.emit(-1)
-		## TODO:
-		## add reasons
-		return
-	card_choosing_side = card
+		start_shop()
 
 func input_play_card(card:Card, side:Constants.Side) -> void:
 	
@@ -430,17 +497,20 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	discard_pile.push_back(card)
 	AnimationController.esap("discard_pile_size_changed", discard_pile.size())
 
-func start_round() -> void:
+func input_enter_shop_after_level_complete() -> void:
+	##TODO: rename to reset_level()??
+	##TODO: some checks I guess
+	## animate/trigger some effect for jokers if you have them one day
 	
-	## animate/trigger start-round event I guess?
-	build_logic_piles()
-	AnimationController.play()
-	energy = 3
-	cards_played_in_round = 0
-	draw_cards(base_hand_size)
+	phase = Constants.GamePhase.shop
+	start_shop()
+	
 	
 
-func input_return_to_scale() -> void:
+func input_buy_card(card:Card) -> void:
+	pass
+
+func input_return_to_round() -> void:
 	phase = Constants.GamePhase.scale
 	
 	##TODO: exit shop animantion & triggers for party only
