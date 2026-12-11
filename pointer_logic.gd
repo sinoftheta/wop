@@ -103,21 +103,22 @@ func _physics_process(_delta:float) -> void:
 		match hover_type:
 			HoverType.nothing:
 				GameState.card_choosing_side = null
-			HoverType.card:
-				
-				if not GameState.card_choosing_side:
-					GameState.try_select_card((hovered_area as CardArea).card)
-				else:
-					## could be playing a card on another card (or on self)
-					GameState.card_choosing_side = null
-				
-				
 			HoverType.other:
 				if GameState.card_choosing_side:
 					## NOTE: we assume the only "other" area is ScalePlateArea
 					
 					GameState.input_play_card(GameState.card_choosing_side, (hovered_area as ScalePlateArea).side)
 					GameState.card_choosing_side = null
+			HoverType.card:
+				GameState.card_clicked((hovered_area as CardArea).card)
+				#if not GameState.card_choosing_side:
+					#GameState.try_select_card((hovered_area as CardArea).card)
+				#else:
+					### could be playing a card on another card (or on self)
+					#GameState.card_choosing_side = null
+				
+				
+
 	
 
 			

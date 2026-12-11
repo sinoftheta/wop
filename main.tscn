@@ -65,9 +65,12 @@ To Scale"
 script = ExtResource("4_ryguw")
 
 [node name="PickOne" type="Label" parent="ShopPhaseElements" unique_id=521135741]
-offset_right = 40.0
-offset_bottom = 23.0
-text = "Take one"
+offset_left = -60.0
+offset_top = -133.0
+offset_right = 60.0
+offset_bottom = -110.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Take one (free):"
 
 [node name="RerollButton" type="Button" parent="ShopPhaseElements" unique_id=1046323876]
 offset_left = 119.0

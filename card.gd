@@ -9,6 +9,10 @@ var energy_cost:int:
 		%Cost.text = str(val)
 
 ## other stuff
+func clear_button_type() -> void:
+	%Button.visible = false
+	button_type = Constants.CardButtonType.none ## I don't think it matters that this animates
+
 var button_tween:Tween
 var button_type:Constants.CardButtonType:
 	set(val):
@@ -18,9 +22,9 @@ var button_type:Constants.CardButtonType:
 		if button_tween: button_tween.kill()
 		button_tween = create_tween()
 		
-		const t:float = 0.25
+		const t:float = 0.125
 		if button_type == Constants.CardButtonType.none:
-			button_tween.tween_property(%Button, "position:y", 26, t)\
+			button_tween.tween_property(%Button, "position:y", 8, t)\
 			.set_ease(Tween.EASE_OUT)\
 			.set_trans(Tween.TRANS_CIRC)
 			button_tween.tween_callback(func () -> void: %Button.visible = false)
@@ -33,7 +37,7 @@ var button_type:Constants.CardButtonType:
 					%Button.text = "take"
 				_:
 					%Button.text = "error"
-			button_tween.tween_property(%Button, "position:y", 60, t)\
+			button_tween.tween_property(%Button, "position:y", 48, t)\
 			.set_ease(Tween.EASE_OUT)\
 			.set_trans(Tween.TRANS_CIRC)
 			
@@ -199,3 +203,12 @@ func update_faux_3d(delta:float) -> void:
 			sway * zone.b_hat.orthogonal(),
 			bias,
 		)
+
+
+func _on_tree_exiting() -> void:
+	selected = false
+	clear_button_type()
+
+
+func _on_button_pressed() -> void:
+	GameState.card_button_pressed(self)

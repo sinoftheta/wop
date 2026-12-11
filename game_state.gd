@@ -57,6 +57,8 @@ func start_shop() -> void:
 func end_shop() -> void:
 	pass
 
+var shop_offering_free_card:bool
+
 var phase:Constants.GamePhase:
 	set(val):
 		if phase == val: return
@@ -149,13 +151,45 @@ func weight_on_plate(side:Constants.Side) -> int:
 	return total
 
 ## this needs to handle like fucking everything, just like in bellua
-func try_select_card(card:Card) -> void:
-	if card.energy_cost > energy:
-		SignalBus.card_select_failed.emit(-1)
-		## TODO:
-		## add reasons
-		return
-	card_choosing_side = card
+func card_clicked(card:Card) -> void:
+	
+	match phase:
+		Constants.GamePhase.scale:
+			
+			if card_choosing_side:
+				card_choosing_side = null
+			else:
+				## try to select
+				if card.energy_cost > energy:
+					SignalBus.card_select_failed.emit(-1)
+					## TODO: add reasons
+					card_choosing_side = null
+				else:
+					card_choosing_side = card
+		Constants.GamePhase.shop:
+			card.selected = not card.selected
+			if card.selected:
+				card.button_type = Constants.CardButtonType.take
+				for other_card:Card in card.get_parent().get_children():
+					if other_card == card: continue
+					other_card.button_type = Constants.CardButtonType.none
+					other_card.selected = false
+			else:
+				card.button_type = Constants.CardButtonType.none
+func card_button_pressed(card:Card) -> void:
+	match card.button_type:
+		Constants.CardButtonType.none:
+			return
+		Constants.CardButtonType.take:
+			## add the card to your deck
+			##TODO: this will be an animation someday I guess??
+			card.get_parent().remove_child(card)
+			draw_pile.push_back(card)
+			SignalBus.draw_pile_size_changed.emit(draw_pile.size())
+			
+			## setup the rolling shop I guess?
+			shop_offering_free_card = false
+			
 	
 ## must be called BEFORE an animation plays
 func build_logic_piles() -> void:

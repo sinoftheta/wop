@@ -29,12 +29,18 @@ unique_name_in_owner = true
 [node name="Button" type="Button" parent="Handle/Faux3DTX" unique_id=776450705]
 unique_name_in_owner = true
 visible = false
-offset_top = 26.0
-offset_right = 40.0
-offset_bottom = 57.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = 8.0
+offset_right = 20.0
+offset_bottom = 39.0
+grow_horizontal = 2
+grow_vertical = 2
 offset_transform_enabled = true
-offset_transform_position_ratio = Vector2(-0.5, -0.5)
-text = "BUY"
 
 [node name="HoverTX" type="Node2D" parent="Handle/Faux3DTX" unique_id=1521387307]
 unique_name_in_owner = true
@@ -66,4 +72,6 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 script = ExtResource("3_q5obu")
 
+[connection signal="tree_exiting" from="." to="." method="_on_tree_exiting"]
 [connection signal="input_event" from="Handle/Area2D" to="." method="_on_area_2d_input_event"]
+[connection signal="pressed" from="Handle/Faux3DTX/Button" to="." method="_on_button_pressed"]
