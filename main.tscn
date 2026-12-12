@@ -56,7 +56,7 @@ length = 140.0
 
 [node name="FreeCardZone" type="Node2D" parent="ShopPhaseElements" unique_id=1219723374]
 unique_name_in_owner = true
-position = Vector2(-9, -63)
+position = Vector2(-9, -47)
 script = ExtResource("2_1bvp3")
 length = 150.0
 
@@ -76,9 +76,9 @@ script = ExtResource("4_ryguw")
 
 [node name="PickOne" type="Label" parent="ShopPhaseElements" unique_id=521135741]
 offset_left = -195.0
-offset_top = -97.0
+offset_top = -81.0
 offset_right = -124.0
-offset_bottom = -48.0
+offset_bottom = -32.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Take one
 (free):"
@@ -228,7 +228,8 @@ offset_right = 182.0
 offset_bottom = -7.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Level Up!
-remaining turns bonus: $"
+remaining turns bonus: $
+excess points bonus: $"
 
 [node name="EnterShopAfterLevelComplete" type="Button" parent="LevelCompleteElements" unique_id=1671448561]
 offset_left = -46.0

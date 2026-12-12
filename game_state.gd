@@ -36,7 +36,7 @@ func start_level() -> void:
 	remaining_turns = turns_per_level
 
 func start_round() -> void:
-	can_round_end = false
+	end_round_enabled = false
 	## animate/trigger start-round event I guess?
 	build_logic_piles()
 	AnimationController.play()
@@ -60,6 +60,7 @@ func start_shop() -> void:
 	## generate init shop cards
 	for i:int in 3:
 		var card:Card = card_tscn.instantiate()
+		card.price_tag_visible = true
 		card.button_type = Constants.CardButtonType.buy
 		shop_roll_pile.push_back(card)
 		shop_roll_zone.add_child(card)
@@ -99,7 +100,9 @@ func input_reroll_shop() -> void:
 	for i:int in 3:
 		var card:Card = card_tscn.instantiate()
 		card.energy_cost = randi_range(0,4)
+		card.buy_cost = randi_range(1,3)
 		card.button_type = Constants.CardButtonType.buy
+		card.price_tag_visible = true
 		shop_roll_pile.push_back(card)
 		shop_roll_zone.add_child(card)
 	
@@ -149,11 +152,11 @@ var energy:int:
 		energy = val
 		AnimationController.esdp("energy_changed", val)
 
-var can_round_end:bool:
+var end_round_enabled:bool:
 	set(val):
-		#if can_round_end == val: return
-		can_round_end = val
-		AnimationController.esdp("can_round_end_changed", val)
+		#if end_round_enabled == val: return
+		end_round_enabled = val
+		AnimationController.esdp("end_round_enabled_changed", val)
 
 var shop_reroll_price:int
 
@@ -236,6 +239,10 @@ func card_clicked(card:Card) -> void:
 			card.selected = not card.selected
 			card.button_visible = card.selected
 			
+			## toggle the price tag visibility
+			if card.button_type == Constants.CardButtonType.buy:
+				card.price_tag_visible = not card.price_tag_visible
+			
 			## deselect all other cards in the shop
 			var all_shop_zones:Array[CardZone] = [
 				shop_free_zone,
@@ -246,6 +253,8 @@ func card_clicked(card:Card) -> void:
 					if other_card == card: continue
 					other_card.selected = false
 					other_card.button_visible = false
+					if other_card.button_type == Constants.CardButtonType.buy:
+						other_card.price_tag_visible = true
 
 func card_button_pressed(card:Card) -> void:
 	match card.button_type:
@@ -485,7 +494,7 @@ func input_end_round() -> void:
 	
 	## check if we advanced the level
 	## could also just check for equality & cap points at points_needed_for_level??
-	var level_complete:bool = points >= points_needed_for_level
+	
 	
 	
 	build_logic_piles()
@@ -503,12 +512,19 @@ func input_end_round() -> void:
 		## TODO: signal?
 		return
 	
+	var level_complete:bool = points >= points_needed_for_level
 	if level_complete:
 		## reset the level here
 		## animate/trigger leveled_up event
 		level += 1
 		start_level()
-
+	elif remaining_turns == 0:
+		##TODO: Maybe I should prevent this state by disabling the end round button?
+		SignalBus.temp_game_over.emit()
+		return
+	else:
+		## ending the round early still spends a turn
+		remaining_turns -= 1
 	
 	cards_played_in_round = 0
 	
@@ -602,7 +618,11 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	SignalBus.balance_changed.emit(
 		balance
 	)
-	can_round_end = balance == 0
+	
+	## I'd probably need to explain the edge case
+	#var edge_case:bool = remaining_turns == 0 and points < points_needed_for_level
+	
+	end_round_enabled = balance == 0 #and not edge_case
 	
 	hand_pile.erase(card)
 	card.get_parent().remove_child(card)

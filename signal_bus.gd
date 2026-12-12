@@ -17,7 +17,7 @@ signal remaining_turns_changed(remaining_turns:int)
 signal discard_pile_size_changed(size:int)
 signal draw_pile_size_changed   (size:int)
 signal reroll_price_changed(price:int)
-signal can_round_end_changed(can_end:bool)
+signal end_round_enabled_changed(can_end:bool)
 
 signal temp_game_over()
 

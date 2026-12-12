@@ -11,7 +11,7 @@ var buy_cost:int = 1:
 		buy_cost = val
 		if not is_node_ready(): await ready
 		
-		%PriceTag.text
+		%PriceTagLabel.text = "$" + str(val)
 		
 		## update the buy text if needed
 		if button_type == Constants.CardButtonType.buy:
@@ -20,17 +20,40 @@ var energy_cost:int:
 	set(val):
 		energy_cost = val
 		if not is_node_ready(): await ready
-		%Cost.text = str(val)
+		%EnergyCost.text = str(val)
 ################################################################################
 ## visual
 ################################################################################
+var price_tag_tween:Tween
+var price_tag_visible:bool:
+	set(val):
+		if val == price_tag_visible: return
+		price_tag_visible = val
+		if not is_node_ready(): await ready
+		
+		if price_tag_tween: price_tag_tween.kill()
+		price_tag_tween = create_tween()
+
+		const t:float = 0.125
+		if not price_tag_visible:
+			price_tag_tween.tween_property(%PriceTag, "position:y", -40, t)\
+			.set_ease(Tween.EASE_OUT)\
+			.set_trans(Tween.TRANS_CIRC)
+			price_tag_tween.tween_callback(func () -> void: %PriceTag.visible = false)
+		else:
+			%PriceTag.visible = true
+			price_tag_tween.tween_property(%PriceTag, "position:y", -68, t)\
+			.set_ease(Tween.EASE_OUT)\
+			.set_trans(Tween.TRANS_CIRC)
 
 var button_tween:Tween
-var button_visible:bool: ## maybe I don't need this??
+var button_visible:bool:
 	set(val):
 		if val == button_visible: return
 		button_visible = val
 		if not is_node_ready(): await ready
+		
+		if button_tween: button_tween.kill()
 		button_tween = create_tween()
 		
 		const t:float = 0.125
@@ -224,6 +247,7 @@ func update_faux_3d(delta:float) -> void:
 func _on_tree_exiting() -> void:
 	selected = false
 	button_visible = false
+	price_tag_visible = false
 
 
 func _on_button_pressed() -> void:

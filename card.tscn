@@ -26,11 +26,26 @@ shape = SubResource("RectangleShape2D_qf75p")
 [node name="Faux3DTX" type="Node2D" parent="Handle" unique_id=1254310133]
 unique_name_in_owner = true
 
-[node name="PriceTag" type="Label" parent="Handle/Faux3DTX" unique_id=838114951]
+[node name="PriceTag" type="PanelContainer" parent="Handle/Faux3DTX" unique_id=552122853]
 unique_name_in_owner = true
 visible = false
-offset_right = 40.0
-offset_bottom = 23.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -19.0
+offset_top = -68.0
+offset_right = 19.0
+offset_bottom = -45.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PriceTagLabel" type="Label" parent="Handle/Faux3DTX/PriceTag" unique_id=838114951]
+unique_name_in_owner = true
+layout_mode = 2
+text = "$1"
+horizontal_alignment = 1
 
 [node name="Button" type="Button" parent="Handle/Faux3DTX" unique_id=776450705]
 unique_name_in_owner = true
@@ -46,7 +61,6 @@ offset_right = 20.0
 offset_bottom = 39.0
 grow_horizontal = 2
 grow_vertical = 2
-offset_transform_enabled = true
 
 [node name="HoverTX" type="Node2D" parent="Handle/Faux3DTX" unique_id=1521387307]
 unique_name_in_owner = true
@@ -60,7 +74,7 @@ texture = ExtResource("1_kikvd")
 
 [node name="Icon" type="Sprite2D" parent="Handle/Faux3DTX/HoverTX/Face" unique_id=1656920118]
 
-[node name="Cost" type="Label" parent="Handle/Faux3DTX/HoverTX/Face" unique_id=1774739910]
+[node name="EnergyCost" type="Label" parent="Handle/Faux3DTX/HoverTX/Face" unique_id=1774739910]
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
