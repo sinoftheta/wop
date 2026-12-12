@@ -36,7 +36,7 @@ func start_level() -> void:
 	remaining_turns = turns_per_level
 
 func start_round() -> void:
-	
+	can_round_end = false
 	## animate/trigger start-round event I guess?
 	build_logic_piles()
 	AnimationController.play()
@@ -45,19 +45,67 @@ func start_round() -> void:
 	draw_cards(base_hand_size)
 
 func start_shop() -> void:
-	#build_logic_piles()
-	#AnimationController.play()
-	## way overly pedantic for now....
+	shop_rerolls = 0
+	shop_offering_free_card = true
+	
+	## generate the free cards
 	for i:int in 3:
 		var card:Card = card_tscn.instantiate()
+		card.button_type = Constants.CardButtonType.take
 		shop_free_pile.push_back(card)
 		shop_free_zone.add_child(card)
 		## free_card.shop_price = 0
 		#AnimationController.
+	
+	## generate init shop cards
+	for i:int in 3:
+		var card:Card = card_tscn.instantiate()
+		card.button_type = Constants.CardButtonType.buy
+		shop_roll_pile.push_back(card)
+		shop_roll_zone.add_child(card)
+		## free_card.shop_price = 0
+		#AnimationController.
+	
+	
 func end_shop() -> void:
-	pass
+	var all_shop_zones:Array[CardZone] = [
+		shop_free_zone,
+		shop_roll_zone
+	]
+	for zone:CardZone in all_shop_zones:
+		while zone.get_child_count() > 0:
+			var card:Card = zone.get_child(-1)
+			zone.remove_child(card)
+			card.queue_free()
+
+func input_reroll_shop() -> void:
+	## TODO: AnimationController.play()
+	
+	if money < shop_rerolls + 1:
+		SignalBus.alert_not_enough_money.emit()
+		return
+	
+	money -= (shop_rerolls + 1)
+	shop_rerolls += 1
+	
+	SignalBus.reroll_price_changed.emit(shop_rerolls + 1)
+	
+	while shop_roll_zone.get_child_count() > 0:
+		var card:Card = shop_roll_zone.get_child(-1)
+		shop_roll_zone.remove_child(card)
+		card.queue_free()
+	
+	## generate more shop cards
+	for i:int in 3:
+		var card:Card = card_tscn.instantiate()
+		card.energy_cost = randi_range(0,4)
+		card.button_type = Constants.CardButtonType.buy
+		shop_roll_pile.push_back(card)
+		shop_roll_zone.add_child(card)
+	
 
 var shop_offering_free_card:bool
+var shop_rerolls:int
 
 var phase:Constants.GamePhase:
 	set(val):
@@ -100,14 +148,24 @@ var energy:int:
 		if energy == val:return
 		energy = val
 		AnimationController.esdp("energy_changed", val)
-		
+
+var can_round_end:bool:
+	set(val):
+		#if can_round_end == val: return
+		can_round_end = val
+		AnimationController.esdp("can_round_end_changed", val)
+
 var shop_reroll_price:int
 
 
 ## zones are where the nodes hang out
 var item_zones:Array[ItemZone]
 var hand_zone:CardZone
+
 var shop_free_zone:CardZone
+var shop_roll_zone:CardZone
+var shop_level_zone:CardZone
+var shop_upgrade_zone:CardZone
 
 
 ## "logical piles" move references around during the logical step,
@@ -116,7 +174,10 @@ var hand_pile:Array[Card]
 var draw_pile:Array[Card]
 var discard_pile:Array[Card]
 var item_piles:Array[Array]
+
 var shop_free_pile:Array[Card]
+var shop_roll_pile:Array[Card]
+var shop_level_pile:Array[Card]
 
 ################################################################################
 ## Other/helpers
@@ -152,7 +213,6 @@ func weight_on_plate(side:Constants.Side) -> int:
 
 ## this needs to handle like fucking everything, just like in bellua
 func card_clicked(card:Card) -> void:
-	
 	match phase:
 		Constants.GamePhase.scale:
 			
@@ -167,15 +227,26 @@ func card_clicked(card:Card) -> void:
 				else:
 					card_choosing_side = card
 		Constants.GamePhase.shop:
+			if card.button_type == Constants.CardButtonType.take and not shop_offering_free_card:
+				## card.shake() or something
+				## SignalBus.alert_already_taken_free_card or something
+				return
+			
+			
 			card.selected = not card.selected
-			if card.selected:
-				card.button_type = Constants.CardButtonType.take
-				for other_card:Card in card.get_parent().get_children():
+			card.button_visible = card.selected
+			
+			## deselect all other cards in the shop
+			var all_shop_zones:Array[CardZone] = [
+				shop_free_zone,
+				shop_roll_zone
+			]
+			for zone:CardZone in all_shop_zones:
+				for other_card:Card in zone.get_children():
 					if other_card == card: continue
-					other_card.button_type = Constants.CardButtonType.none
 					other_card.selected = false
-			else:
-				card.button_type = Constants.CardButtonType.none
+					other_card.button_visible = false
+
 func card_button_pressed(card:Card) -> void:
 	match card.button_type:
 		Constants.CardButtonType.none:
@@ -186,9 +257,17 @@ func card_button_pressed(card:Card) -> void:
 			card.get_parent().remove_child(card)
 			draw_pile.push_back(card)
 			SignalBus.draw_pile_size_changed.emit(draw_pile.size())
-			
-			## setup the rolling shop I guess?
 			shop_offering_free_card = false
+		
+		Constants.CardButtonType.buy:
+			##TODO: this will be an animation someday I guess??
+			if money < card.buy_cost:
+				SignalBus.alert_not_enough_money.emit()
+				return
+			money -= card.buy_cost
+			card.get_parent().remove_child(card)
+			draw_pile.push_back(card)
+			SignalBus.draw_pile_size_changed.emit(draw_pile.size())
 			
 	
 ## must be called BEFORE an animation plays
@@ -408,8 +487,6 @@ func input_end_round() -> void:
 	## could also just check for equality & cap points at points_needed_for_level??
 	var level_complete:bool = points >= points_needed_for_level
 	
-
-	
 	
 	build_logic_piles()
 	AnimationController.play()
@@ -525,6 +602,7 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	SignalBus.balance_changed.emit(
 		balance
 	)
+	can_round_end = balance == 0
 	
 	hand_pile.erase(card)
 	card.get_parent().remove_child(card)
@@ -544,11 +622,14 @@ func input_enter_shop_after_level_complete() -> void:
 func input_buy_card(card:Card) -> void:
 	pass
 
+
+
 func input_return_to_round() -> void:
 	phase = Constants.GamePhase.scale
 	
 	##TODO: exit shop animantion & triggers for party only
 	
 	##await AnimationController.tween.finished
+	end_shop()
 	start_round()
 	

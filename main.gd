@@ -10,6 +10,7 @@ func _ready() -> void:
 	## temp?
 	GameState.hand_zone = %HandCardZone
 	GameState.shop_free_zone = %FreeCardZone
+	GameState.shop_roll_zone = %RollZone
 	#GameState.shop_roll_zone
 	#GameState.shop_event_zone
 	#GameState.shop_level_item_zone

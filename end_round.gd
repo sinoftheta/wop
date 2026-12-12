@@ -1,15 +1,11 @@
 extends Button
 
 func _ready() -> void:
-	SignalBus.balance_changed.connect(_on_balance_changed)
-	SignalBus.game_phase_changed.connect(_on_game_phase_changed)
-	
-func _on_game_phase_changed(phase:Constants.GamePhase) -> void:
-	visible = phase == Constants.GamePhase.scale
+	SignalBus.can_round_end_changed.connect(_on_can_round_end_changed)
 
-func _on_balance_changed(balance:int) -> void:
-	disabled = balance != 0 and GameState.cards_played_in_round > 0
-
+func _on_can_round_end_changed(can_end:bool) -> void:
+	print("huh")
+	disabled = not can_end
 
 func _on_pressed() -> void:
 	GameState.input_end_round()

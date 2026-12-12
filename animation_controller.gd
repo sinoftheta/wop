@@ -69,8 +69,8 @@ func esap(...args:Array) -> void:
 ## if an animation is NOT playing: the signal will be emitted at the time of the function call
 func esdp(...args:Array) -> void:
 	if playing():
-		print("signal queued in animation")
+		#print("signal queued in animation")
 		esap.callv(args)
 	else:
-		print("signal emitting instantly")
+		#print("signal emitting instantly")
 		SignalBus.emit_signal.callv(args)

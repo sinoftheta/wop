@@ -17,7 +17,7 @@ func _on_energy_changed(energy:int) -> void:
 
 var tween:Tween
 func _on_card_select_failed(reason:int) -> void:
-	## if reason == not_enough_energy
+	## if reason == not_enough_energy???
 	if tween:tween.kill()
 	tween = create_tween().set_parallel()
 	tween.tween_property(self, "position:x", ox, 0.5)\

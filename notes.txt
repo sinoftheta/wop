@@ -142,7 +142,10 @@ mechanics of rounds:
 	case 2/2.5 is what I remember from bag game
 	I'm going with case 1
 
+I think energy should probably just be the number of cards you can play per turn...
 
+...what if points = net weight & cards have independant energy costs
+that way heavier cards score more points, but are inherently a bigger risk because the unbalance the scale more
 
 some slightly more diegetic "options" keyword choice
 "retain" -> "lasting"

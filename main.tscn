@@ -44,9 +44,19 @@ mouse_filter = 2
 [node name="ShopPhaseElements" type="Node2D" parent="." unique_id=1133078615]
 script = ExtResource("2_getpj")
 
+[node name="RollZone" type="Node2D" parent="ShopPhaseElements" unique_id=1422384268]
+unique_name_in_owner = true
+position = Vector2(-9, 90)
+script = ExtResource("2_1bvp3")
+length = 140.0
+
+[node name="UpgradeZone" type="Node2D" parent="ShopPhaseElements" unique_id=1680852287]
+
+[node name="LevelZone" type="Node2D" parent="ShopPhaseElements" unique_id=548107391]
+
 [node name="FreeCardZone" type="Node2D" parent="ShopPhaseElements" unique_id=1219723374]
 unique_name_in_owner = true
-position = Vector2(0, -31)
+position = Vector2(-9, -63)
 script = ExtResource("2_1bvp3")
 length = 150.0
 
@@ -65,20 +75,26 @@ To Scale"
 script = ExtResource("4_ryguw")
 
 [node name="PickOne" type="Label" parent="ShopPhaseElements" unique_id=521135741]
-offset_left = -60.0
-offset_top = -133.0
-offset_right = 60.0
-offset_bottom = -110.0
+offset_left = -195.0
+offset_top = -97.0
+offset_right = -124.0
+offset_bottom = -48.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Take one (free):"
+text = "Take one
+(free):"
 
 [node name="RerollButton" type="Button" parent="ShopPhaseElements" unique_id=1046323876]
-offset_left = 119.0
-offset_top = -44.0
-offset_right = 192.0
-offset_bottom = -13.0
+offset_left = -196.0
+offset_top = 72.0
+offset_right = -123.0
+offset_bottom = 103.0
 text = "reroll $1"
 script = ExtResource("5_ryguw")
+
+[node name="LevelOffer" type="Label" parent="ShopPhaseElements" unique_id=2053752557]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Level offer:"
 
 [node name="ScalePhaseElements" type="Node2D" parent="." unique_id=1745628178]
 visible = false
@@ -202,6 +218,7 @@ horizontal_alignment = 2
 script = ExtResource("18_074og")
 
 [node name="LevelCompleteElements" type="Node2D" parent="." unique_id=531285835]
+visible = false
 script = ExtResource("21_d13ii")
 
 [node name="Label" type="Label" parent="LevelCompleteElements" unique_id=270990757]
@@ -211,9 +228,7 @@ offset_right = 182.0
 offset_bottom = -7.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Level Up!
-remaining turns bonus: $
-net weight bonus: $
-shops visited: should I reward shops visited?????"
+remaining turns bonus: $"
 
 [node name="EnterShopAfterLevelComplete" type="Button" parent="LevelCompleteElements" unique_id=1671448561]
 offset_left = -46.0

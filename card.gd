@@ -1,46 +1,63 @@
 class_name Card
 extends Node2D
 
-## game logical state
+const BUY_STR:String = "buy $"
+################################################################################
+## logical state
+################################################################################
+##TODO still need to hook this up to price tag
+var buy_cost:int = 1:
+	set(val):
+		buy_cost = val
+		if not is_node_ready(): await ready
+		
+		%PriceTag.text
+		
+		## update the buy text if needed
+		if button_type == Constants.CardButtonType.buy:
+			%Button.text = BUY_STR + str(val)
 var energy_cost:int:
 	set(val):
 		energy_cost = val
 		if not is_node_ready(): await ready
 		%Cost.text = str(val)
-
-## other stuff
-func clear_button_type() -> void:
-	%Button.visible = false
-	button_type = Constants.CardButtonType.none ## I don't think it matters that this animates
+################################################################################
+## visual
+################################################################################
 
 var button_tween:Tween
-var button_type:Constants.CardButtonType:
+var button_visible:bool: ## maybe I don't need this??
 	set(val):
-		button_type = val
+		if val == button_visible: return
+		button_visible = val
 		if not is_node_ready(): await ready
-		
-		if button_tween: button_tween.kill()
 		button_tween = create_tween()
 		
 		const t:float = 0.125
-		if button_type == Constants.CardButtonType.none:
+		if not button_visible:
 			button_tween.tween_property(%Button, "position:y", 8, t)\
 			.set_ease(Tween.EASE_OUT)\
 			.set_trans(Tween.TRANS_CIRC)
 			button_tween.tween_callback(func () -> void: %Button.visible = false)
 		else:
 			%Button.visible = true
-			match button_type:
-				Constants.CardButtonType.buy:
-					%Button.text = "buy"
-				Constants.CardButtonType.take:
-					%Button.text = "take"
-				_:
-					%Button.text = "error"
 			button_tween.tween_property(%Button, "position:y", 48, t)\
 			.set_ease(Tween.EASE_OUT)\
 			.set_trans(Tween.TRANS_CIRC)
-			
+		
+var button_type:Constants.CardButtonType:
+	set(val):
+		button_type = val
+		if not is_node_ready(): await ready
+		#print(get_index(), " type: ", Constants.CardButtonType)
+		match button_type:
+			Constants.CardButtonType.buy:
+				%Button.text = BUY_STR + str(buy_cost)
+			Constants.CardButtonType.take:
+				%Button.text = "take"
+			_:
+				%Button.text = "error"
+
 
 const SPEED_LIMIT:float = 2000
 const ACCELERATION:float = 32#16
@@ -50,7 +67,6 @@ const DESTINATION_THRESHOLD_SQ:float = 4
 func _ready() -> void:
 	SignalBus.card_choosing_side_updated.connect(_on_card_choosing_side_updated)
 	SignalBus.hovered_area_updated      .connect(_on_hovered_area_updated)
-	button_type = Constants.CardButtonType.none
 	
 var selected:bool:
 	set(val):
@@ -207,7 +223,7 @@ func update_faux_3d(delta:float) -> void:
 
 func _on_tree_exiting() -> void:
 	selected = false
-	clear_button_type()
+	button_visible = false
 
 
 func _on_button_pressed() -> void:

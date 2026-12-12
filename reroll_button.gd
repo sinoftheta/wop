@@ -1,10 +1,11 @@
 extends Button
 
 func _ready() -> void:
-	#SignalBus.shop_reroll_price_updated.connect(_on_shop_reroll_price_updated)
+	SignalBus.reroll_price_changed.connect(_on_reroll_price_changed)
 	pass
 	
-func _on_shop_reroll_price_updated(price:int) -> void:
-	pass
+func _on_reroll_price_changed(price:int) -> void:
+	text = "reroll $" + str(price)
+	
 func _on_pressed() -> void:
-	pass # Replace with function body.
+	GameState.input_reroll_shop()
