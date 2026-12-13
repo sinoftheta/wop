@@ -233,6 +233,7 @@ func card_clicked(card:Card) -> void:
 			if card.button_type == Constants.CardButtonType.take and not shop_offering_free_card:
 				## card.shake() or something
 				## SignalBus.alert_already_taken_free_card or something
+				card.animate_select_failure()
 				return
 			
 			
@@ -271,6 +272,7 @@ func card_button_pressed(card:Card) -> void:
 		Constants.CardButtonType.buy:
 			##TODO: this will be an animation someday I guess??
 			if money < card.buy_cost:
+				card.animate_select_failure()
 				SignalBus.alert_not_enough_money.emit()
 				return
 			money -= card.buy_cost

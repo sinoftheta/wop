@@ -66,6 +66,7 @@ grow_vertical = 2
 unique_name_in_owner = true
 
 [node name="Face" type="Node2D" parent="Handle/Faux3DTX/HoverTX" unique_id=305569450]
+unique_name_in_owner = true
 editor_description = "this should maybe be a subviewport idk"
 
 [node name="Card" type="Sprite2D" parent="Handle/Faux3DTX/HoverTX/Face" unique_id=406594338]

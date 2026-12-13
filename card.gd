@@ -199,11 +199,13 @@ func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) 
 	if not hovered: return
 	
 	if event is InputEventMouseMotion:
-		hover_point = (event as InputEventMouseMotion).position
-		
+		#print("area2d gp: ", %Area2D.global_position)
+		hover_point = (event as InputEventMouseMotion).position - Vector2(287,227)
+		## event_position.x is ~287 to ~353 ?????
+		## event_position.y is ~227 to ~310 ?????
 func update_faux_3d(delta:float) -> void:
-	##TODO: this is very broken
-	var magnitude:float = 0.01
+	##TODO: this is still very broken :(
+	var magnitude:float = 0 ##1.0#0.01
 	var bias:float = minf(1.0, delta * 20)
 	if hovered:# or dragged:
 		## faux 3d tilt towards mouse effect
@@ -211,11 +213,15 @@ func update_faux_3d(delta:float) -> void:
 			#sin((hover_point - 0.5 * (_Collision.shape as RectangleShape2D).size).angle() * 2)
 		#)
 		## scaling with the radius actually feels better
+		
+		## hover point is probably still wrong
+		## v is super wrong
 		var v:Vector2 = Vector2(
 			hover_point.x / interaction_size.x,
 			hover_point.y / interaction_size.y
 		) * 2 - Vector2.ONE
 		var hover_f3d:float = deg_to_rad(-magnitude * v.x * v.y)
+		#prints("===\nhover_point:",hover_point,"\ninteraction_size:",interaction_size, "v:", v)
 		
 		%Faux3DTX.skew     = lerpf(%Faux3DTX.skew,     hover_f3d,       bias)
 		%Faux3DTX.rotation = lerpf(%Faux3DTX.rotation, hover_f3d * 0.5, bias)
@@ -252,3 +258,25 @@ func _on_tree_exiting() -> void:
 
 func _on_button_pressed() -> void:
 	GameState.card_button_pressed(self)
+	
+var select_failure_tween:Tween
+func animate_select_failure() -> void:
+	if select_failure_tween:select_failure_tween.kill()
+	select_failure_tween = create_tween().set_parallel()
+	
+	select_failure_tween.tween_property(%Face, "position:x", 0, 0.5)\
+	.from(randf_range(10,15) * [1,-1].pick_random())\
+	.set_ease(Tween.EASE_OUT)\
+	.set_trans(Tween.TRANS_ELASTIC)
+	
+	select_failure_tween.tween_property(%Face, "scale", Vector2.ONE, 0.25)\
+	.from(Vector2.ONE * randf_range(1.3,1.5))\
+	.set_ease(Tween.EASE_OUT)\
+	.set_trans(Tween.TRANS_ELASTIC)
+	
+	select_failure_tween.tween_property(%Face, "rotation", 0, 0.25)\
+	.from(deg_to_rad(randf_range(10,15)) * [1,-1].pick_random())\
+	.set_ease(Tween.EASE_OUT)\
+	.set_trans(Tween.TRANS_ELASTIC)
+	
+	
