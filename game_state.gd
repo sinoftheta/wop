@@ -7,13 +7,22 @@ var item_tscn:PackedScene = preload("res://item.tscn")
 ## what if you combine turns and rounds... yeah woah that might be dope??
 ## simpler = better
 
-
+var card_uid:int
+func generate_card_uid() -> int:
+	card_uid += 1
+	return card_uid
+var item_uid:int
+func generate_item_uid() -> int:
+	item_uid += 1
+	return item_uid
 
 ################################################################################
 ## Resetters
 ################################################################################
 ##TODO: these should consistently start animations, or not
 func start_game() -> void:
+	card_uid = -1
+	item_uid = -1
 	
 	for i:int in 15:
 		var card:Card = card_tscn.instantiate()
@@ -257,6 +266,19 @@ func card_clicked(card:Card) -> void:
 					if other_card.button_type == Constants.CardButtonType.buy:
 						other_card.price_tag_visible = true
 
+
+## replace this/put this in an InputState autoload or variable?
+## maybe it should be a stack instead of a single state?
+var card_choosing_side:Card: ##TODO: this should be "selected_card"
+	set(card):
+		if card_choosing_side == card: return
+		card_choosing_side = card
+		SignalBus.card_choosing_side_updated.emit(card)
+		if card:
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 func card_button_pressed(card:Card) -> void:
 	match card.button_type:
 		Constants.CardButtonType.none:
@@ -281,27 +303,7 @@ func card_button_pressed(card:Card) -> void:
 			SignalBus.draw_pile_size_changed.emit(draw_pile.size())
 			
 	
-## must be called BEFORE an animation plays
-func build_logic_piles() -> void:
-	assert(not AnimationController.playing())
-	item_piles.clear()
-	for zone:ItemZone in item_zones:
-		var pile:Array = []
-		for item:Item in zone.get_children():
-			pile.push_back(item)
-		item_piles.push_back(pile)
-	
-	hand_pile.clear()
-	for card:Card in hand_zone.get_children():
-		hand_pile.push_back(card)
-		
-	## These don't really need to be built rn cus they're not nodes
-	## draw_pile
-	## discard_pile
-	
-	shop_free_pile.clear()
-	for card:Card in shop_free_zone.get_children():
-		shop_free_pile.push_back(card)
+
 
 ## do I REALLY need this? its a somewhat difficult pattern to work with
 
@@ -352,25 +354,58 @@ func build_logic_piles() -> void:
 
 
 
-## animation/player input/other stuff
-
-## replace this/put this in an InputState autoload or variable?
-## maybe it should be a stack instead of a single state?
-var card_choosing_side:Card: ##TODO: this should be "selected_card"
-	set(card):
-		if card_choosing_side == card: return
-		card_choosing_side = card
-		SignalBus.card_choosing_side_updated.emit(card)
-		if card:
-			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
-
-
+## must be called BEFORE an animation plays
+func build_logic_piles() -> void:
+	assert(not AnimationController.playing())
+	item_piles.clear()
+	for zone:ItemZone in item_zones:
+		var pile:Array = []
+		for item:Item in zone.get_children():
+			pile.push_back(item)
+		item_piles.push_back(pile)
+	
+	hand_pile.clear()
+	for card:Card in hand_zone.get_children():
+		hand_pile.push_back(card)
+		
+	## These don't really need to be built rn cus they're not nodes
+	## draw_pile
+	## discard_pile
+	
+	shop_free_pile.clear()
+	for card:Card in shop_free_zone.get_children():
+		shop_free_pile.push_back(card)
 ################################################################################
 ## animation methods
 ################################################################################
+
+func trigger_responses_to_game_event(event:int, ...args:Array) -> void:
+	assert(AnimationController.playing())
+	## trigger responses from party members/jokers/relics
+	
+	## trigger responses from items
+	for pile:Array[Item] in item_piles:
+		for item:Item in pile:
+			try_item_event(event, item, args)
+	
+	## trigger responses from cards in hand??
+	pass
+
+func try_item_event(event:Constants.GameEvent, item:Item, ...args:Array) -> void:
+	assert(AnimationController.playing())
+	##TODO: this
+	## check if the item has a response to the game event
+	#if item.data.game_event_callbacks.has(event):
+		## trigger the response
+	#	item.data.game_event_callbacks[event].call(item, args)
+	
+func try_card_event(card:Card, event:Constants.GameEvent, ...args:Array) -> void:
+	assert(AnimationController.playing())
+	## check if the card has a response to the game event
+	## trigger the response
+	pass
+
+
 
 ## Draw N cards. Re-shuffles the discard pile if needed.
 ## from_effect signifies weather or not the card draw is due to a card effect or
@@ -410,14 +445,6 @@ func draw_cards(n:int, from_effect:bool=false) -> void:
 		
 		AnimationController.advance_card_move_tick()
 
-func trigger_responses_to_game_event(_event:int, _data:Dictionary) -> void:
-	assert(AnimationController.playing())
-	## trigger responses from party members/jokers/relics
-	
-	## trigger responses from items
-	
-	## trigger responses from cards in hand??
-	pass
 
 func animate_pile_sizes() -> void:
 	assert(AnimationController.playing())
@@ -571,11 +598,19 @@ func input_end_round() -> void:
 		phase = Constants.GamePhase.shop
 		start_shop()
 
+
+
+var play_bonus_points:int
+var play_points_multiplier:float
 func input_play_card(card:Card, side:Constants.Side) -> void:
 	
 	## failsafe
 	if AnimationController.playing():
 		return
+	
+	play_bonus_points = 0
+	play_points_multiplier = 1.0
+	
 	
 	build_logic_piles()
 	AnimationController.play()
@@ -589,20 +624,59 @@ func input_play_card(card:Card, side:Constants.Side) -> void:
 	if energy < card.energy_cost:
 		return
 	
+	var balance_before_play:int = weight_on_plate(Constants.Side.left) - weight_on_plate(Constants.Side.right)
+	
 	cards_played_in_round += 1
 	energy -= card.energy_cost
 	points += 20
 	
+	## create the item to be placed
+	var item:Item = item_tscn.instantiate()
+	var base_points:int = item.weight
 	
-	## animate/trigger energy spent
+	## animate/trigger card playing (card, energy_cost, side)
+	Constants.GameEvent.self_played ## only applied to the played card
+	Constants.GameEvent.card_played ## apply to all other objects
 	
-	## animate/trigger put card on scale
+	
+	## animate/trigger item placement
+	Constants.GameEvent.self_placed ## only applied to the placed item
+	Constants.GameEvent.item_placed ## apply to all other objects
+	
+	## award points based on the weight of the paced item, (and hidden bonus_points, bonus_mult terms)
+	## NOTE: this is NOT a game event
+	
+	
+	## determine what happened to the scale
+	var balance_after_play:int = weight_on_plate(Constants.Side.left) - weight_on_plate(Constants.Side.right)
+	var balance_update:Constants.ScaleBalanceUpdate = Constants.ScaleBalanceUpdate.no_change
+	
+	if signi(balance_before_play) == signi(balance_after_play):
+		balance_update = Constants.ScaleBalanceUpdate.no_change
+	
+	elif balance_before_play <= 0 and balance_after_play > 0:
+		balance_update = Constants.ScaleBalanceUpdate.tipped_left ## this might be the other one lol
+	
+	elif balance_before_play >= 0 and balance_after_play < 0:
+		balance_update = Constants.ScaleBalanceUpdate.tipped_right
+	
+	elif signi(balance_before_play) != 0 and signi(balance_after_play) == 0:
+		balance_update = Constants.ScaleBalanceUpdate.balanced
 	
 	## animate/trigger balance change
+	Constants.GameEvent.balance_updated
 	
-	## award points from card??? game mechanics? idk LOL
+	## animate/trigger the resulting "balance state change" (tip-left, tip-right, unbalance, balance, no-change)
+	
+	var final_points_earned:int = (base_points + play_bonus_points) * play_points_multiplier
+	## var final_points_earned = base_points * play_points_multiplier + play_bonus_points
+	
+	points += final_points_earned
 	
 	## TODO: animate/trigger card-will-be-discarded
+	Constants.GameEvent.card_will_be_discarded_by_game
+	
+	
 	
 	## determine the column where the item will be placed
 	var nfc:int = next_free_column(side)
@@ -655,3 +729,6 @@ func input_return_to_round() -> void:
 	end_shop()
 	start_round()
 	
+
+#final_points_awarded = (base_points_earned + bonus_points) * bonus_multiplier ## option a
+#final_points_awarded = base_points_earned * bonus_multiplier + bonus_points   ## option b

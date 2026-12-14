@@ -1,0 +1,29 @@
+pebble: cost = 1, weight = 2,
+magnet, cost = 1, weight = 1, draw a card when placed
+left hook, cost = 1, weight = 2, +1 energy if placed on the left
+ice cream, cost = 1, weight = 3, -1 weight when you weigh an option
+Out of the blocks, cost = 2, weight = 3, draw a card and gain an energy when placed on an empty plate
+dragon, cost = 3, weight = 2, earn $1 for each option on the plate where it is placed
+
+
+
+meditate: your next option will have -1 weight
+distraction: your next option will have +2 weight
+
+
+bowling ball: earn x2 points if you cash out with 10 options on the scale
+running shoes "hit the ground running" or "": 
+item is removed from the scale when you end your turn
+item stays on the scale once when you end round
+card stays in your hand after you end the round
+"time is money" +$50 and -1 turn if placed on the right, +1 turn and lose all $ if placed on the left 
+
+"the next card you play must be one of the adjacent cards"
+
+hot hand: earn 2 bonus points and double the points earned when you place on the right. Stop earning bonus points when you place on the left.
+sunk cost: idk
+red herring:
+slippery slope: 
+false dilemma: tap to discard this card and draw 1, cannot be played
+
+counterpoint: something good happen when placed on the plate opposite the previous option

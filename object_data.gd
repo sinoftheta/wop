@@ -1,11 +1,16 @@
-class_name CardData extends RefCounted
+class_name ObjectData extends RefCounted
 
- 
-var game_event_callbacks:Dictionary[int, Callable]
+var game_event_callbacks:Dictionary[Constants.GameEvent, Callable]
+
+var card_spawn_alternate_id:Array[String] = []
+
+
 
 var short_title:String = "placeholder"
 var title:String = "Placeholder"
-var description:Callable = func (_card:Card) -> String: return "placeholder"
+var card_description:Callable = func (_card:Card) -> String: return "placeholder"
+var item_description:Callable = func (_item:Item) -> String: return "placeholder"
+var spawn_item_short_title:String = "placeholder"
 var variable_cost:bool = false
 ## var rarity:Constants.ShopRarity
 ## var retain:bool = false
@@ -15,7 +20,7 @@ var variable_cost:bool = false
 func _init(
 	_short_title:String,
 	_attributes:Dictionary[String, Variant],
-	_game_event_callbacks:Dictionary[int, Callable]
+	_game_event_callbacks:Dictionary[Constants.GameEvent, Callable]
 ) -> void:
 	for key:String in _attributes.keys():
 		

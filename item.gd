@@ -5,7 +5,7 @@ class_name Item extends Node2D
 ## or just make the shiny sprites manually :P
 
 ## Logic
-
+var data
 var weight:int = 1
 ## var data:ItemData
 

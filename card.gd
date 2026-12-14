@@ -5,6 +5,7 @@ const BUY_STR:String = "buy $"
 ################################################################################
 ## logical state
 ################################################################################
+
 ##TODO still need to hook this up to price tag
 var buy_cost:int = 1:
 	set(val):
